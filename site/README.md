@@ -2,39 +2,80 @@
 
 The landing page for MyTaste: a static site with no build step and no dependencies.
 
-- `index.html` — the hero ("My" with the `.taste` wordmark), the top bar, and one section per
-  page (Media Server, Share Collections, .taste format, Login, Self-host).
-- `styles.css` — layout, the curtain transition, and the light and dark themes, which follow
-  the OS setting.
-- `main.js` — draws the background bands, nudges the bands closest to the cursor, and opens
-  pages from the URL hash (`#media-server`, `#login`, …).
-- `screenshots/` — the app in light and dark (WebP, 1440×900), shown below each page's text.
-  They were taken from a throwaway instance with demo data; never use a real library or
-  account.
+- `index.html` — the hero ("My" with the `.taste` wordmark, a two-line header, and two
+  buttons), the top bar, and one `<article class="page">` per page: Watch, Play, Listen, Taste
+  collections, Self-host, and Sign in. A page is a heading beside hanging columns of covers,
+  then numbered sections (`<section class="sec" data-index="…">`), each with a title, a
+  paragraph, and a piece of the app's interface drawn in HTML and CSS: poster rows, the
+  services panel, the player, the Save to popover, the `.taste` manifest, and so on.
+- `styles.css` — layout, the curtain transition, the interface pieces, and the light and dark
+  themes, which follow the OS setting.
+- `main.js` — draws the background bands and their cover art, nudges the bands closest to the
+  cursor, opens pages from the URL hash (`#watch`, `#taste-collections`, …), lists the open
+  page's sections under the small logo, and sends the waitlist form.
+- `art/` — posters, game covers, album covers, one backdrop, and service logos as small WebP
+  files (300 px wide; see [Art](#art)).
 - `fonts/` — Space Grotesk (latin subset, SIL Open Font License, see `fonts/OFL.txt`).
 - `favicon.svg` — the icon.
+
+## How it works
 
 The background is a set of semi-transparent vertical rectangles whose overlaps make the
 banding; their layout is seeded, so it is the same on every visit, and their sizes are in
 pixels, so phones show fewer rectangles rather than narrower ones. The rectangles crossing
-the hero sit in front of it except the few nearest its middle, so the hero stands among them, and each one darkens
-towards its left side like a shadow. They hang from just under the top bar with slanted top
-edges, like a curtain. The "My" is an SVG whose
-gradient turns slowly around the colour wheel and glows in the same colour. Opening a page
-sweeps more rectangles in from the right like a curtain until the hero is hidden, ending with
-a solid sheet behind the page text. At the same time a few opaque rectangles in the top-left
-corner slide off the screen, uncovering a small copy of the logo that was behind them all
-along (`--dock-*` in `styles.css`). The page scrolls on its own layer over the curtain. Escape, the browser's back
-button, or a click on the small logo returns home. `prefers-reduced-motion` turns off the hue cycle, the cursor
-effect, and the slides. Without JavaScript the pages are plain sections below the hero.
+the hero sit in front of the logo except the few nearest its middle, so the logo stands among
+them, while the hero's text and buttons sit in front of them all. Each one darkens towards its
+left side like a shadow, and they hang from just under the top bar with slanted top edges,
+like a curtain.
 
-The Login page's **Join the waitlist** button opens a dialog (`<dialog class="waitlist">`)
-whose form posts JSON to the MyTaste Hub (`https://hub.mytaste.cc/api/waitlist`, the form's
-`action`), which keeps the list; the hub only accepts it from `mytaste.cc` and
-`www.mytaste.cc`. The answers' values must match the ones the hub accepts: `audience` is one
-of `me`, `household`, `friends`, `community`, and `interests` a list drawn from `streaming`,
-`library`, `games`, `music`, `articles`, `sharing`. To try the form locally, run a hub with
-`HUB_WAITLIST_ORIGINS` set to the preview's address and point the `action` at it.
+A few bands beside the hero carry cover art: a column of posters, game covers, and album
+covers exactly as wide as the band, washed out and fading towards the floor. `main.js` picks
+the bands (`dressBands`): in front, clear of the hero, at least 96 px wide, not overlapping
+another band with art, and at most three on each side. The rectangle that hides the small
+logo carries a column too, because it covers the bands behind it. Art near the cursor shows a
+little more. Phones have no room beside the hero, so no art is loaded there.
+
+The "My" is an SVG whose gradient turns slowly around the colour wheel and glows in the same
+colour. The page accent (`--accent`: the header's second line, section numbers, tags) follows
+the same hue. The animation is stepped, so the page restyles only a few times a second.
+
+Opening a page sweeps more rectangles in from the right like a curtain until the hero is
+hidden, ending with a solid sheet behind the page. At the same time a few opaque rectangles
+in the top-left corner slide off the screen, uncovering a small copy of the logo that was
+behind them all along (`--dock-*` in `styles.css`) and, under it, the list of the page's
+sections. The page scrolls on its own layer over the curtain; the list marks the section in
+view, and its links scroll to a section and put it in the address (`#watch-player`), so a
+section can be linked to. Rows of covers run off the right edge and can be swiped along.
+Escape, the browser's back button, or a click on the small logo returns home. Addresses from
+the earlier site (`#media-server`, `#share-collections`, `#login`) open the page that
+replaced them.
+
+`prefers-reduced-motion` turns off the hue cycle, the cursor effect, and the slides. Without
+JavaScript the pages are plain sections below the hero.
+
+## Waitlist
+
+The form on the Sign in page posts JSON to the MyTaste Hub
+(`https://hub.mytaste.cc/api/waitlist`, the form's `action`), which keeps the list; the hub
+only accepts it from `mytaste.cc` and `www.mytaste.cc`. The answers' values must match the
+ones the hub accepts: `audience` is one of `me`, `household`, `friends`, `community`, and
+`interests` a list drawn from `streaming`, `library`, `games`, `music`, `articles`,
+`sharing`. To try the form locally, run a hub with `HUB_WAITLIST_ORIGINS` set to the
+preview's address and point the `action` at it.
+
+## Art
+
+The pictures in `art/` illustrate the interface with well-known titles; they are not covered
+by the repository's licence and belong to their owners. Posters, the backdrop, and service
+logos come from [TMDB](https://www.themoviedb.org/), game covers from Steam, and album covers
+from the [Cover Art Archive](https://coverartarchive.org/). Each page's footer carries the
+credit. File names are short keys: plain for films and series, `g_` for games, `a_` for
+albums, `svc_` for services, and `bd_` for backdrops. The names, years, ratings, and playtimes
+shown beside them are examples, never a real library or account.
+
+To add a picture, save it as WebP at the same size as its neighbours (300×450 for posters and
+game covers, 320×320 for albums) and reference it from `index.html`, or from the `ART` lists
+in `main.js` for the bands. Delete pictures that are no longer referenced.
 
 ## Preview
 
@@ -51,5 +92,6 @@ paths relative so it also works from a subdirectory.
 node --check site/main.js
 ```
 
-For visual changes, look at the page at desktop and mobile widths in both light and dark OS
-themes, with and without reduced motion.
+For visual changes, look at the landing view and every page at desktop, tablet, and phone
+widths in both light and dark OS themes, with and without reduced motion, and once with
+JavaScript turned off.

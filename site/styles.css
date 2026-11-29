@@ -17,6 +17,8 @@
   --bg: #fff;
   --ink: #3a3a3a;
   --text: #4f4f4f;
+  --soft: #636363;
+  --muted: #757575;
   --nav: #3f3f3f;
   --band: #000;
   --gap: #fff;
@@ -25,20 +27,31 @@
   --shade-2: #efefef;
   --shade-3: #f9f9f9;
   --shade-4: #e2e2e2;
-  --code-bg: rgb(0 0 0 / 0.05);
-  --shot-edge: rgb(0 0 0 / 0.12);
   --shadow: rgb(0 0 0 / 0.07);
   --glow: 0.55;
   --sheet: #fff;
+  --card: #f5f5f5;
+  --card-2: #ebebeb;
+  --line: rgb(0 0 0 / 0.14);
+  --line-soft: rgb(0 0 0 / 0.08);
   --cover-1: #f3f3f3;
   --cover-2: #ebebeb;
   --cover-3: #f7f7f7;
   --sheet-shadow: rgb(0 0 0 / 0.18);
+  --drop: rgb(0 0 0 / 0.2);
   --hue-start: 355;
   --field: rgb(0 0 0 / 0.025);
   --field-edge: rgb(0 0 0 / 0.18);
-  --muted: #8a8a8a;
   --error: #b3261e;
+  /* How strongly cover art shows through a band, and the shade on its left side. */
+  --art: 0.3;
+  --art-shade: rgb(0 0 0 / 0.1);
+  --hang-shade: rgb(0 0 0 / 0.12);
+  /* The app's own accent, used inside the pieces of app interface. */
+  --ui: #f47b42;
+  /* The page accent follows the logo's hue. */
+  --accent: oklch(0.55 0.2 calc(var(--hue-start) + var(--spin)));
+  --accent-2: oklch(0.65 0.19 calc(var(--hue-start) + var(--spin)));
 
   --ease: cubic-bezier(0.76, 0, 0.24, 1);
   --bar-h: 4.8rem;
@@ -55,8 +68,14 @@
   /* Room between the logo and the sheet, and between the sheet's edge and the text. */
   --sheet-l: calc(var(--dock-left) + var(--dock-w) + clamp(2.5rem, 5vw, 6rem));
   --page-l: calc(var(--sheet-l) + clamp(2.5rem, 5vw, 6rem));
+  /* A page's text column, its interface panels, and both together. */
+  --col: 29.4rem;
+  --panel: 26.75rem;
+  --content: 60.5rem;
 
   color-scheme: light dark;
+  /* Stepped: the hue moves 1.5 degrees at a time, so the page restyles a few times a second. */
+  animation: spin 36s steps(240) infinite;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -64,6 +83,8 @@
     --bg: #000;
     --ink: #fff;
     --text: #ececec;
+    --soft: #b9b9b9;
+    --muted: #8f8f8f;
     --nav: #e2e2e2;
     --band: #fff;
     --gap: #000;
@@ -72,20 +93,33 @@
     --shade-2: #121212;
     --shade-3: #070707;
     --shade-4: #1c1c1c;
-    --code-bg: rgb(255 255 255 / 0.07);
-    --shot-edge: rgb(255 255 255 / 0.14);
     --shadow: rgb(0 0 0 / 0.3);
     --glow: 0.85;
     --sheet: #0b0b0b;
+    --card: #141414;
+    --card-2: #1c1c1c;
+    --line: rgb(255 255 255 / 0.16);
+    --line-soft: rgb(255 255 255 / 0.08);
     --cover-1: #0c0c0c;
     --cover-2: #141414;
     --cover-3: #080808;
     --sheet-shadow: rgb(0 0 0 / 0.8);
+    --drop: rgb(0 0 0 / 0.55);
     --hue-start: 295;
     --field: rgb(255 255 255 / 0.04);
     --field-edge: rgb(255 255 255 / 0.18);
-    --muted: #8f8f8f;
     --error: #ff8a80;
+    --art: 0.36;
+    --art-shade: rgb(0 0 0 / 0.45);
+    --hang-shade: rgb(0 0 0 / 0.3);
+    --accent: oklch(0.77 0.13 calc(var(--hue-start) + var(--spin)));
+    --accent-2: oklch(0.65 0.19 calc(var(--hue-start) + var(--spin)));
+  }
+}
+
+@keyframes spin {
+  to {
+    --spin: 360;
   }
 }
 
@@ -119,6 +153,11 @@ a:focus-visible,
   outline: none;
 }
 
+code,
+pre {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
 .skip-link {
   position: absolute;
   left: 1rem;
@@ -131,6 +170,30 @@ a:focus-visible,
 
 .skip-link:focus {
   top: 1rem;
+}
+
+.sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* Icons: drawn as strokes unless marked as filled. */
+.i {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.i.is-fill {
+  fill: currentColor;
+  stroke: none;
 }
 
 /* Background bands */
@@ -149,7 +212,7 @@ a:focus-visible,
   left: clamp(24px, 9vw, 160px);
 }
 
-/* Inside the stage: above the hero, below the curtain. */
+/* Inside the stage: above the logo, below the hero's text. */
 .bands-front {
   z-index: 2;
 }
@@ -178,6 +241,42 @@ a:focus-visible,
   background:
     linear-gradient(to right, var(--shadow), transparent 65%),
     color-mix(in srgb, var(--gap) calc(var(--a) * 100%), transparent);
+}
+
+/* Cover art printed on a band: a column exactly as wide as the band, washed out and fading
+   towards the floor. It brightens a little as the cursor comes near (--near, from main.js). */
+.band-art {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  opacity: calc(var(--art) + var(--near, 0) * 0.34);
+  filter: saturate(calc(0.45 + var(--near, 0) * 0.55));
+  -webkit-mask-image: linear-gradient(#000, rgb(0 0 0 / 0.72) 40%, rgb(0 0 0 / 0.12) 78%, transparent 96%);
+  mask-image: linear-gradient(#000, rgb(0 0 0 / 0.72) 40%, rgb(0 0 0 / 0.12) 78%, transparent 96%);
+  transition:
+    opacity 0.5s ease,
+    filter 0.5s ease;
+}
+
+.band-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, var(--art-shade), transparent 65%);
+}
+
+.band-art img {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: auto;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.band-art img.is-in {
+  opacity: 1;
 }
 
 /* Top bar */
@@ -229,14 +328,39 @@ a:focus-visible,
   transform: scaleX(1);
 }
 
+.nav a[aria-current="page"] {
+  color: var(--ink);
+}
+
 .nav-main {
-  gap: clamp(1.5rem, 3.6vw, 4.5rem);
+  gap: clamp(1.5rem, 3.5vw, 4.5rem);
   padding-left: clamp(1.25rem, 4.3vw, 5.5rem);
 }
 
 .nav-account {
-  gap: clamp(1.5rem, 3vw, 3.5rem);
+  gap: clamp(1.25rem, 2.4vw, 2.75rem);
   padding-right: clamp(1.25rem, 4.3vw, 5.5rem);
+}
+
+/* Self-host is the one thing to do today, so it gets a box. */
+.nav a.nav-button {
+  padding: 0.5em 1.05em;
+  border: 1px solid currentColor;
+  color: var(--ink);
+  font-weight: 500;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.nav a.nav-button::after {
+  display: none;
+}
+
+.nav a.nav-button:hover,
+.nav a.nav-button[aria-current="page"] {
+  background: var(--ink);
+  color: var(--bg);
 }
 
 /* Stage and hero */
@@ -251,12 +375,88 @@ a:focus-visible,
   overflow: hidden;
 }
 
+/* No stacking context here: the logo goes behind the front bands and the text in front. */
 .hero {
   position: relative;
-  z-index: 1;
   width: var(--hero-w);
-  margin-top: 4vh;
-  container-type: inline-size;
+  margin-top: 3vh;
+}
+
+.mark {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: inherit;
+  line-height: 0;
+}
+
+.mark-link {
+  display: block;
+  color: var(--ink);
+  border-radius: 0.5rem;
+}
+
+.mark-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.my-glow {
+  opacity: var(--glow);
+}
+
+.taste {
+  fill: currentColor;
+  overflow: visible;
+}
+
+.my-stop-top {
+  stop-color: oklch(0.77 0.13 calc(var(--hue-start) + var(--spin)));
+}
+
+.my-stop-bottom {
+  stop-color: oklch(0.65 0.19 calc(var(--hue-start) + var(--spin)));
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 3;
+}
+
+.tagline {
+  margin: calc(var(--hero-w) * 0.025) 0 0;
+  color: var(--ink);
+  font-size: calc(var(--hero-w) * 0.0448);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+}
+
+.tagline span {
+  display: block;
+  white-space: nowrap;
+}
+
+.tagline .tagline-accent {
+  color: var(--accent);
+}
+
+.intro {
+  margin: calc(var(--hero-w) * 0.03) 0 0;
+  font-size: max(15px, calc(var(--hero-w) * 0.0381));
+  line-height: 1.42;
+  letter-spacing: 0.009em;
+  text-wrap: pretty;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: calc(var(--hero-w) * 0.066) 0 0;
 }
 
 /* The small logo and the opaque rectangles that hide it at home. */
@@ -277,6 +477,66 @@ a:focus-visible,
   width: 100%;
   height: auto;
   overflow: visible;
+}
+
+/* The open page's sections, under the small logo; the covers hide both at home. */
+.index {
+  position: fixed;
+  left: var(--dock-left);
+  top: calc(var(--dock-top) + var(--dock-w) * 392 / 671 + 1.9rem);
+  z-index: 2;
+  width: calc(var(--dock-w) + 0.75rem);
+  font-size: 13.5px;
+  letter-spacing: 0.015em;
+}
+
+.index[hidden] {
+  display: none;
+}
+
+.index ol {
+  display: grid;
+  gap: 0.78rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.index a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  line-height: 1.25;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.index a::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.55;
+  transition:
+    width 0.35s var(--snap),
+    background 0.2s;
+}
+
+.index a:hover {
+  color: var(--ink);
+}
+
+.index a[aria-current] {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.index a[aria-current]::before {
+  width: 18px;
+  background: var(--accent);
+  opacity: 1;
 }
 
 .covers {
@@ -307,71 +567,10 @@ a:focus-visible,
   transition-delay: var(--open-delay);
 }
 
-.mark {
-  margin: 0;
-  font-size: inherit;
-  line-height: 0;
-}
-
-.mark-link {
-  display: block;
-  color: var(--ink);
-  border-radius: 0.5rem;
-}
-
-.mark-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-  animation: spin 36s linear infinite;
-}
-
-.my-glow {
-  opacity: var(--glow);
-}
-
-.taste {
-  fill: currentColor;
-  overflow: visible;
-}
-
-.my-stop-top {
-  stop-color: oklch(0.77 0.13 calc(var(--hue-start) + var(--spin)));
-}
-
-.my-stop-bottom {
-  stop-color: oklch(0.65 0.19 calc(var(--hue-start) + var(--spin)));
-}
-
-@keyframes spin {
-  to {
-    --spin: 360;
-  }
-}
-
-.tagline {
-  margin: 0.4cqi 0 0;
-  color: var(--ink);
-  font-size: 4.72cqi;
-  font-weight: 700;
-  line-height: 1.15;
-  white-space: nowrap;
-}
-
-.intro {
-  margin: 1.2cqi 0 0;
-  max-width: 98%;
-  font-size: 4.3cqi;
-  font-weight: 400;
-  line-height: 1.07;
-  letter-spacing: 0.025em;
-}
-
 /* Curtain: panels that slide in over the hero when a page opens */
 
 .curtain {
-  z-index: 3;
+  z-index: 4;
 }
 
 .panel {
@@ -397,7 +596,7 @@ a:focus-visible,
   will-change: transform;
 }
 
-/* A solid sheet behind the page text, so the content has a clear edge. */
+/* A solid sheet behind the page, so the content has a clear edge. */
 .sheet {
   --open-delay: 0.12s;
   --close-delay: 0s;
@@ -412,18 +611,32 @@ a:focus-visible,
   box-shadow: -1.5rem 0 3rem -1rem var(--sheet-shadow);
 }
 
+/* A page is open: the curtain sweeps over the hero and hides it completely. */
+.is-page .panel {
+  transform: none;
+  transition-delay: var(--open-delay);
+}
+
+.no-anim *,
+.no-anim *::after {
+  transition: none !important;
+}
+
 /* Pages */
 
 /* The open page scrolls in this layer while the hero and the curtain stay put. */
 .pages {
   position: fixed;
   inset: 0;
-  z-index: 4;
+  z-index: 5;
   overflow: hidden;
   overscroll-behavior: contain;
   pointer-events: none;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ink) 22%, transparent) transparent;
   /* Content fades out under the top bar instead of running into its links. */
-  mask-image: linear-gradient(transparent 4.8rem, #000 7rem);
+  -webkit-mask-image: linear-gradient(transparent var(--bar-h), #000 calc(var(--bar-h) + 0.9rem));
+  mask-image: linear-gradient(transparent var(--bar-h), #000 calc(var(--bar-h) + 0.9rem));
 }
 
 .is-page .pages {
@@ -432,16 +645,17 @@ a:focus-visible,
 }
 
 .page {
+  /* The gutter on the right; rows of covers run through it to the edge. */
+  --page-r: clamp(1.25rem, 5vw, 4.5rem);
   position: absolute;
-  top: 22vh;
+  top: var(--bar-h);
   left: var(--page-l);
-  width: calc(100vw - var(--page-l) - 5vw);
+  right: 0;
   max-height: 100vh;
-  padding-bottom: 6rem;
   overflow: hidden;
-  font-size: clamp(15px, 1.15vw, 19px);
-  line-height: 1.35;
-  letter-spacing: 0.015em;
+  font-size: 17px;
+  line-height: 1.52;
+  letter-spacing: 0.006em;
   opacity: 0;
   visibility: hidden;
   transform: translateX(2rem);
@@ -452,7 +666,21 @@ a:focus-visible,
     max-height 0s linear 0.25s;
 }
 
-/* Hidden pages keep a viewport's height so they never lengthen the scroll of the open one. */
+/* Closed pages are not rendered at all, so their pictures are not fetched until a page is
+   opened; main.js keeps the one being left in place (is-leaving) while it fades. */
+.js .page:not(.is-active, .is-leaving) {
+  display: none;
+}
+
+/* A page appearing from nothing still fades and slides in. */
+@starting-style {
+  .page.is-active {
+    opacity: 0;
+    transform: translateX(2rem);
+  }
+}
+
+/* A page being left keeps a viewport's height so it never lengthens the scroll of the next. */
 .page.is-active {
   max-height: 100000px;
   opacity: 1;
@@ -465,85 +693,296 @@ a:focus-visible,
     max-height 0s;
 }
 
-.page-text {
-  max-width: 34rem;
-  min-height: 70vh;
-}
-
-/* Screenshots: a grid of small ones that wraps to fewer columns as space runs out. */
-.shots {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-  gap: clamp(1rem, 2vw, 2rem);
-  max-width: 52rem;
+/* Paragraphs carry no margin of their own; each block sets the space it needs. */
+:where(.page) p {
   margin: 0;
 }
 
-.shots figure {
-  margin: 0;
+/* A page opens on a heading and, beside it, columns of covers hanging like the bands. */
+.page-hero {
+  position: relative;
+  min-height: calc(100vh - var(--bar-h));
+  min-height: calc(100svh - var(--bar-h));
 }
 
-.shots img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--shot-edge);
-  box-shadow: 0 1.5rem 4rem -1.5rem rgb(0 0 0 / 0.35);
+.page-heading {
+  max-width: 33.75rem;
+  padding: clamp(4.5rem, 14vh, 8rem) 0 4rem;
 }
 
-.shots figcaption {
-  margin-top: 0.7em;
-  font-size: 0.85em;
+.eyebrow {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
 }
 
 .page h2 {
-  margin: 0 0 1.6em;
+  margin: 1.4rem 0 0;
   color: var(--ink);
-  font-size: 2.2em;
+  font-size: clamp(2.3rem, 3.9vw, 3.5rem);
   font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0;
+  line-height: 1.04;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
 }
 
-.page p,
-.page ul,
-.page pre {
-  margin: 0 0 1.1em;
+.lead {
+  margin-top: 1.65rem;
+  font-size: clamp(1.06rem, 1.4vw, 1.25rem);
+  line-height: 1.45;
+  text-wrap: pretty;
 }
 
-.page .lead {
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: 2rem;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.legend-badges {
+  display: flex;
+  flex: none;
+  gap: 5px;
+}
+
+.legend-badges img {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+
+.hero-pills,
+.flow {
+  margin-top: 2.1rem;
+}
+
+.flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.flow > .i {
+  color: var(--muted);
+}
+
+.flow .pill {
+  padding-inline: 12px;
+}
+
+@media (min-width: 1241px) {
+  .flow {
+    margin-right: -3.5rem;
+  }
+}
+
+.hang {
+  position: absolute;
+  top: 0.9rem;
+  bottom: 0;
+  left: 37.75rem;
+  right: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 4rem), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 4rem), transparent);
+}
+
+.hang-col {
+  position: relative;
+  display: flex;
+  flex: 0 0 8.75rem;
+  flex-direction: column;
+  gap: 8px;
+  height: var(--h);
+  overflow: hidden;
+  clip-path: polygon(0 var(--sl), 100% var(--sr), 100% 100%, 0 100%);
+}
+
+.hang-col::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, var(--hang-shade), transparent 70%);
+}
+
+.hang-col img {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: auto;
+}
+
+.hang-col img:first-child {
+  margin-top: var(--off);
+}
+
+/* A page that opens on a panel instead of covers (Self-host, Sign in). */
+.page-hero.has-side {
+  display: grid;
+  grid-template-columns: minmax(0, 33.75rem) minmax(0, var(--panel));
+  align-items: start;
+  gap: 4rem;
+  padding-right: var(--page-r);
+  padding-bottom: 4rem;
+}
+
+.hero-side {
+  padding-top: clamp(4.5rem, 14vh, 8rem);
+}
+
+/* Sections: a number, a title, a paragraph, and a piece of the app beside or below them. */
+.sec {
+  padding: clamp(4.5rem, 9vw, 8.5rem) var(--page-r) 0 0;
+}
+
+.sec:focus {
+  outline: none;
+}
+
+.sec-top {
+  display: grid;
+  grid-template-columns: minmax(0, var(--col)) minmax(0, var(--panel));
+  justify-content: space-between;
+  align-items: start;
+  gap: 2.5rem 4rem;
+  max-width: var(--content);
+}
+
+/* The app piece on the left, the words on the right. */
+.sec-top.is-flipped .sec-head {
+  order: 2;
+}
+
+.kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  color: var(--soft);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.num {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+}
+
+.num::after {
+  content: "";
+  width: 22px;
+  height: 1px;
+  background: var(--line);
+}
+
+.tag {
+  padding: 3px 8px;
+  border: 1px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+.page h3 {
+  margin: 1.1rem 0 0;
   color: var(--ink);
+  font-size: clamp(1.7rem, 2.5vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.011em;
+  text-wrap: balance;
 }
 
-.page ul {
-  padding-left: 1.1em;
+.sec-head > p:not(.kicker) {
+  margin-top: 1.1rem;
+  text-wrap: pretty;
 }
 
-.page li + li {
-  margin-top: 0.5em;
+.sec-head > p.pills,
+.sec-head > p.sec-actions {
+  margin-top: 1.6rem;
 }
 
-.page code {
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  font-size: 0.88em;
+.sec-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 2.1rem;
 }
 
-.page pre {
-  overflow-x: auto;
-  padding: 1em 1.2em;
-  background: var(--code-bg);
+.page h4 {
+  margin: 0 0 0.5rem;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* Three short notes in a row. */
+.trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem 2.25rem;
+  max-width: var(--content);
+  margin: 2.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--soft);
+  font-size: 15px;
   line-height: 1.5;
 }
 
+.steps {
+  counter-reset: step;
+}
+
+.steps li::before {
+  counter-increment: step;
+  content: counter(step);
+  display: block;
+  margin-bottom: 0.6rem;
+  color: var(--accent);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.trio a {
+  text-underline-offset: 0.2em;
+}
+
+/* Buttons */
+
 .button {
-  display: inline-block;
-  margin-top: 0.4em;
-  padding: 0.6em 1.3em;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0.8rem 1.35rem;
   border: 1px solid currentColor;
   background: transparent;
   color: var(--ink);
   font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.013em;
   text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     background 0.2s,
@@ -560,8 +999,12 @@ a:focus-visible,
   outline-offset: 3px;
 }
 
-.button[hidden] {
-  display: none;
+.button .i {
+  transition: transform 0.3s var(--snap);
+}
+
+.button:hover .i {
+  transform: translateX(4px);
 }
 
 /* The main action: filled, and a little lighter on hover. */
@@ -575,116 +1018,1246 @@ a:focus-visible,
   background: color-mix(in srgb, var(--ink) 82%, var(--bg));
 }
 
-.page .actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4em 0.9em;
+/* Pieces of the app's interface, drawn in the page. */
+
+.ui {
+  padding: 22px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 14px;
+  line-height: 1.4;
 }
 
-/* Waitlist: a modal form that posts to the hub. */
+.ui-flush {
+  padding: 0;
+  overflow: hidden;
+}
+
+.ui-pad {
+  padding: 16px 20px;
+}
+
+.ui-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 14px;
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.ui-row.ui-pad {
+  margin: 0;
+}
+
+.ui-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.ui-muted {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.ui-note {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.ui-title {
+  display: block;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.ui-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.ui-heading + .ui-muted {
+  margin: 0.5rem 0 1rem;
+  font-size: 14.5px;
+}
+
+.ui-strong {
+  margin-top: 0.6rem;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.ui-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 9px;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.ui-label:first-child {
+  margin-top: 0;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.pill img {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+}
+
+.pill.is-on {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.pill.is-off {
+  opacity: 0.45;
+}
+
+.pill-sm {
+  padding: 4px 11px;
+  font-size: 12.5px;
+}
+
+.pill-sm .i {
+  width: 1em;
+  height: 1em;
+}
+
+.pill-icon {
+  display: inline-flex;
+}
+
+.pill-icon.is-ui {
+  color: var(--ui);
+}
+
+.pill-icon.is-accent {
+  color: var(--accent);
+}
+
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--card-2);
+}
+
+.seg span {
+  padding: 6px 14px;
+  border-radius: 999px;
+  color: var(--soft);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.seg .is-on {
+  background: color-mix(in srgb, var(--ink) 15%, transparent);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.seg-sm span {
+  padding: 4px 11px;
+  font-size: 12.5px;
+}
+
+.select {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 13rem;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card-2);
+  color: var(--ink);
+  font-size: 13.5px;
+}
+
+/* Rows of covers. They run off the right edge and can be swiped along. */
+.row-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 3.5rem 0 1.1rem;
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.row-label b {
+  font-weight: 600;
+}
+
+.row-label > span:not(.pill, .pill-icon) {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.row-label.row-label-next {
+  margin-top: 2.2rem;
+}
+
+.strip {
+  --card-w: 10.5rem;
+  display: flex;
+  gap: 18px;
+  margin: 0 calc(-1 * var(--page-r)) 0 0;
+  padding: 0 var(--page-r) 0 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  list-style: none;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 5rem), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 5rem), transparent);
+}
+
+.strip::-webkit-scrollbar {
+  display: none;
+}
+
+/* Square album covers stand on the same line as the posters beside them. */
+.strip.is-mixed {
+  align-items: flex-end;
+}
+
+.card {
+  flex: 0 0 var(--card-w);
+  width: var(--card-w);
+  min-width: 0;
+}
+
+.card-art {
+  position: relative;
+  display: block;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--card);
+}
+
+.card.is-sq .card-art {
+  aspect-ratio: 1;
+}
+
+.card-art > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card b {
+  display: block;
+  margin-top: 10px;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.card-meta span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-meta span + span {
+  color: var(--soft);
+  font-weight: 500;
+}
+
+/* Where a title lives: a service's logo, a folder, Steam, or Game Pass. */
+.badges {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  display: flex;
+  gap: 5px;
+}
+
+.badge,
+.badges img {
+  --knock: #0a0a0a;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+
+span.badge {
+  border: 1px solid rgb(255 255 255 / 0.16);
+  background: rgb(6 6 6 / 0.86);
+  color: #fff;
+}
+
+.badge .i {
+  width: 14px;
+  height: 14px;
+}
+
+.badge.badge-folder {
+  color: var(--ui);
+}
+
+/* The orange tab on a poster that is already in a collection. */
+.saved {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 4px;
+  padding: 5px 6px;
+  border-radius: 7px;
+  background: var(--ui);
+  color: #111;
+}
+
+.saved .i {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+}
+
+/* Watch: a local library's files and the titles they matched. */
+.files {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.files li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 9px 20px 9px 32px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.files li.files-dir {
+  padding-left: 20px;
+  background: var(--card-2);
+  color: var(--muted);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+
+.files code {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--soft);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.files li > span {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.files .i {
+  color: var(--ui);
+  stroke-width: 2.4;
+}
+
+/* Watch: the player. It is always dark, like the real one. */
+.player {
+  position: relative;
+  max-width: var(--content);
+  aspect-ratio: 968 / 410;
+  margin-top: 2.75rem;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #000;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.player-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.player::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(0 0 0 / 0.6), transparent 32%, transparent 52%, rgb(0 0 0 / 0.85));
+}
+
+.player-top,
+.player-menu,
+.player-bottom {
+  position: absolute;
+  z-index: 1;
+}
+
+.player-top {
+  top: 18px;
+  left: 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.player-top b,
+.player-top small {
+  display: block;
+}
+
+.player-top b {
+  font-size: 16px;
+}
+
+.player-top small {
+  margin-top: 2px;
+  color: rgb(255 255 255 / 0.7);
+  font-size: 12.5px;
+}
+
+.player .i {
+  width: 20px;
+  height: 20px;
+}
+
+.player-menu {
+  right: 12%;
+  bottom: 27%;
+  display: grid;
+  gap: 2px;
+  width: 11.5rem;
+  padding: 8px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 12px;
+  background: rgb(14 14 14 / 0.92);
+  font-size: 13px;
+}
+
+.player-menu small {
+  padding: 4px 8px 6px;
+  color: rgb(255 255 255 / 0.55);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.player-menu span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: 7px;
+}
+
+.player-menu .is-on {
+  background: rgb(255 255 255 / 0.1);
+  font-weight: 600;
+}
+
+.player-menu .i {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.6;
+}
+
+.player-bottom {
+  left: 20px;
+  right: 20px;
+  bottom: 14px;
+}
+
+.player-bar {
+  position: relative;
+  height: 4px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.25);
+}
+
+.player-bar span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 43.6%;
+  border-radius: 2px;
+  background: #fff;
+}
+
+.player-bar span::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.player-times,
+.player-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.player-times {
+  margin-top: 8px;
+  color: rgb(255 255 255 / 0.8);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.player-controls {
+  margin-top: 4px;
+}
+
+.player-buttons,
+.player-options {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.player-options {
+  gap: 8px;
+}
+
+.pill-glass {
+  padding: 4px 11px;
+  border-color: transparent;
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+  font-size: 12.5px;
+}
+
+.pill-glass .i {
+  width: 15px;
+  height: 15px;
+}
+
+/* Watch: the Who's watching? screen. Also the people in a hand-off. */
+.who > p {
+  margin-bottom: 1.2rem;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.who ul {
+  display: flex;
+  gap: 1.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--soft);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  background: linear-gradient(var(--c1), var(--c2));
+  color: #111;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.avatar em {
+  position: absolute;
+  top: -3px;
+  right: -9px;
+  padding: 3px 6px;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 999px;
+  background: #0a0a0a;
+  color: #fff;
+  font-size: 9.5px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* The closing panel on Watch, Play and Listen: one collection that holds all three. */
+.together {
+  display: grid;
+  grid-template-columns: minmax(0, 23.25rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 2.5rem 3.4rem;
+  max-width: var(--content);
+  padding: 2.75rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.together h3 {
+  font-size: clamp(1.5rem, 2.1vw, 1.875rem);
+}
+
+.together .sec-head > p:not(.kicker) {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.together .sec-head > p:last-child {
+  margin-top: 1.6rem;
+}
+
+.together .row-label {
+  flex-wrap: wrap;
+  margin-top: 0;
+}
+
+.together .strip {
+  --card-w: 6.5rem;
+  gap: 14px;
+  margin-right: 0;
+  padding-right: 0;
+  overflow: hidden;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* The four covers share the width, so none is cut off. */
+.together .card {
+  flex: 1 1 0;
+  width: auto;
+  max-width: var(--card-w);
+}
+
+.together .card-art {
+  background: var(--card-2);
+}
+
+/* Play: one game's facts. */
+.ui-game {
+  display: grid;
+  grid-template-columns: 6.75rem minmax(0, 1fr);
+  gap: 1.25rem;
+  font-size: 13.5px;
+}
+
+.ui-game > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.ui-game .pills {
+  margin: 0.9rem 0 0.8rem;
+}
+
+.fact {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 0.45rem;
+  --knock: var(--card);
+}
+
+.fact .i {
+  color: var(--soft);
+}
+
+.pill.is-on {
+  --knock: var(--ink);
+}
+
+.pill {
+  --knock: var(--card);
+}
+
+/* Listen: a wall of covers with no gaps. */
+.wall {
+  display: grid;
+  grid-template-columns: repeat(10, 9rem);
+  margin: 3.5rem calc(-1 * var(--page-r)) 0 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 5rem), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 5rem), transparent);
+}
+
+.wall img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.caption {
+  margin-top: 0.9rem;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Listen: an album's page. */
+.album-top {
+  display: grid;
+  grid-template-columns: 9.4rem minmax(0, 1fr);
+  gap: 1.4rem;
+  padding: 22px;
+}
+
+.album-top > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.album-play {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0.9rem 0 0.7rem;
+}
+
+.tracks {
+  margin: 0;
+  padding: 0;
+  counter-reset: track;
+  list-style: none;
+  font-size: 14px;
+}
+
+.tracks li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  padding: 9px 22px;
+  border-top: 1px solid var(--line-soft);
+  counter-increment: track;
+}
+
+.tracks li::before {
+  content: counter(track);
+  color: var(--muted);
+}
+
+.tracks span:first-of-type {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.tracks span:last-child {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Listen: a link pasted into search. Also the agent's suggestion. */
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card-2);
+  color: var(--soft);
+}
+
+.search code {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--card-2);
+}
+
+.result img {
+  flex: none;
+  width: 44px;
+  height: auto;
+  border-radius: 5px;
+}
+
+.result b,
+.result small {
+  display: block;
+}
+
+.result b {
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.result small {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+/* Taste collections: a collection's header. */
+.ui-collection .pills {
+  gap: 6px;
+}
+
+.ui-collection .pill {
+  border-color: var(--line-soft);
+  background: var(--card-2);
+}
+
+.meter {
+  height: 6px;
+  margin-top: 1.1rem;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.meter span {
+  display: block;
+  width: 85.7%;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--accent), var(--accent-2));
+}
+
+/* Taste collections: the Save to popover on a poster. */
+.save {
+  position: relative;
+  min-height: 25.5rem;
+}
+
+.save-poster {
+  position: relative;
+  display: block;
+  width: 15.6rem;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: 0 14px 34px var(--drop);
+}
+
+.save-poster > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.save-poster .badges img {
+  width: 26px;
+  height: 26px;
+}
+
+.popover {
+  position: absolute;
+  top: 3.4rem;
+  left: 11.25rem;
+  display: grid;
+  gap: 2px;
+  width: 18rem;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 18px 44px var(--drop);
+}
+
+.popover small {
+  padding: 8px 10px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.option i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--line);
+  border-radius: 5px;
+}
+
+.option.is-on i {
+  border-color: var(--ui);
+  background: var(--ui);
+  color: #111;
+}
+
+.option i .i {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+}
+
+.option-new {
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+  border-radius: 0;
+}
+
+/* Taste collections: a conversation with an agent. Its header is reused by the code panels. */
+.chat-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.chat-head code {
+  font-weight: 500;
+}
+
+.chat-body {
+  display: grid;
+  gap: 16px;
+  padding: 18px 20px;
+  font-size: 14.5px;
+}
+
+.chat-you {
+  justify-self: end;
+  max-width: 19rem;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--card-2);
+}
+
+.chat-you p {
+  margin-top: 10px;
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.attachment {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+}
+
+.attachment code {
+  font-size: 12.5px;
+}
+
+.chat-agent {
+  line-height: 1.5;
+}
+
+.chat .result {
+  margin-top: 0;
+}
+
+/* Taste collections: handing the file to someone. */
+.handoff {
+  padding-top: 1.4rem;
+}
+
+.handoff-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.person {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  color: var(--soft);
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.person .avatar {
+  margin: 0;
+}
+
+.dashes {
+  flex: 1;
+  min-width: 1.25rem;
+  height: 2px;
+  margin-bottom: 1.9rem;
+  background: repeating-linear-gradient(to right, var(--line) 0 5px, transparent 5px 10px);
+}
+
+.taste-file {
+  display: grid;
+  gap: 3px;
+  min-width: 11rem;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.taste-file .i {
+  width: 30px;
+  height: 30px;
+  stroke-width: 1.5;
+}
+
+.taste-file b {
+  margin-top: 6px;
+  color: var(--ink);
+  font-size: 13.5px;
+}
+
+.taste-file small {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.handoff-add {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1.5rem;
+}
+
+.handoff-add .pill {
+  padding: 8px 14px;
+  background: var(--card-2);
+  color: var(--ink);
+}
+
+/* Code: the .taste manifest and the terminal. */
+.code,
+.tree {
+  margin: 0;
+  overflow-x: auto;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.code {
+  padding: 16px 20px;
+  color: var(--muted);
+}
+
+.code .k,
+.code .p {
+  color: var(--accent);
+}
+
+.code .s {
+  color: var(--ink);
+}
+
+.code .n {
+  color: var(--ui);
+}
+
+.tree {
+  color: var(--soft);
+}
+
+.terminal .code {
+  color: var(--ink);
+  line-height: 1.75;
+}
+
+.terminal .code .o {
+  color: var(--muted);
+}
+
+.dots {
+  display: inline-flex;
+  gap: 5px;
+  margin-right: 4px;
+}
+
+.dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+/* The end of a page: what to read next, the two things to do, and the credits. */
+.page-foot {
+  max-width: calc(var(--content) + var(--page-r));
+  margin-top: clamp(4.5rem, 8vw, 7rem);
+  padding: 0 var(--page-r) 3rem 0;
+}
+
+.foot-main {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.75rem 2rem;
+  padding-top: 2.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.foot-next span {
+  display: block;
+  margin-bottom: 0.6rem;
+  color: var(--soft);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.foot-next a {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--ink);
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.foot-next .i {
+  width: 24px;
+  height: 24px;
+  color: var(--accent);
+  stroke-width: 2;
+  transition: transform 0.3s var(--snap);
+}
+
+.foot-next a:hover .i {
+  transform: translateX(6px);
+}
+
+.foot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.foot-small {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  margin-top: 4.5rem;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.foot-small p:first-child {
+  max-width: 40rem;
+}
+
+/* Waitlist: the form on the Sign in page, which posts to the hub. */
 
 .waitlist {
-  width: min(32rem, calc(100vw - 2rem));
-  max-height: calc(100dvh - 2rem);
-  padding: 0;
-  overflow: auto;
-  border: 1px solid var(--shot-edge);
-  background: var(--sheet);
-  color: var(--text);
-  box-shadow: 0 2rem 5rem -1rem rgb(0 0 0 / 0.45);
+  padding: 1.75rem;
   font-size: 15px;
   line-height: 1.4;
   letter-spacing: 0.01em;
-  opacity: 0;
-  transform: translateY(0.75rem) scale(0.98);
-  transition:
-    opacity 0.18s ease,
-    transform 0.35s var(--snap),
-    overlay 0.18s allow-discrete,
-    display 0.18s allow-discrete;
 }
 
-.waitlist[open] {
-  opacity: 1;
-  transform: none;
+.waitlist h3 {
+  margin: 0 0 1.25rem;
+  font-size: 1.6rem;
 }
 
-.waitlist::backdrop {
-  background: rgb(0 0 0 / 0);
-  transition:
-    background 0.18s ease,
-    overlay 0.18s allow-discrete,
-    display 0.18s allow-discrete;
-}
-
-.waitlist[open]::backdrop {
-  background: rgb(0 0 0 / 0.5);
-}
-
-@starting-style {
-  .waitlist[open] {
-    opacity: 0;
-    transform: translateY(0.75rem) scale(0.98);
-  }
-
-  .waitlist[open]::backdrop {
-    background: rgb(0 0 0 / 0);
-  }
-}
-
-.waitlist-body {
-  position: relative;
-  padding: 2rem;
-}
-
-.waitlist h2 {
-  margin: 0 0 0.5rem;
-  padding-right: 2.5rem;
-  color: var(--ink);
-  font-size: 1.7rem;
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-.waitlist h2:focus {
+.waitlist h3:focus {
   outline: none;
 }
 
-.waitlist p {
-  margin: 0 0 1.5rem;
-}
-
-.waitlist-close {
-  position: absolute;
-  top: 1.1rem;
-  right: 1.1rem;
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  cursor: pointer;
-  transition: background 0.15s;
-}
-
-.waitlist-close:hover {
-  background: var(--code-bg);
-}
-
-.waitlist-close:focus-visible {
-  outline: 2px solid var(--ink);
-}
-
-.waitlist-close svg {
-  width: 1rem;
-  height: 1rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
+.waitlist-done p {
+  margin-top: 0.5rem;
 }
 
 .field {
@@ -826,8 +2399,8 @@ a:focus-visible,
   overflow: hidden;
 }
 
-.waitlist .waitlist-status {
-  margin: 0 0 0.9rem;
+.waitlist-status {
+  margin-bottom: 0.9rem;
 }
 
 .waitlist-status:empty {
@@ -839,7 +2412,8 @@ a:focus-visible,
 }
 
 .waitlist-submit {
-  display: block;
+  display: flex;
+  justify-content: center;
   width: 100%;
   margin-top: 0.25rem;
   padding: 0.85rem 1.3em;
@@ -851,16 +2425,71 @@ a:focus-visible,
   cursor: progress;
 }
 
-/* A page is open: the curtain sweeps over the hero and hides it completely. */
+/* Less room: the covers move under the heading, then the panels under the words. */
 
-.is-page .panel {
-  transform: none;
-  transition-delay: var(--open-delay);
+@media (max-width: 1240px) {
+  .page-hero {
+    min-height: 0;
+  }
+
+  .page-heading {
+    max-width: 38rem;
+    padding: clamp(3.5rem, 9vh, 5.5rem) var(--page-r) 2.75rem 0;
+  }
+
+  .hang {
+    position: relative;
+    top: auto;
+    left: auto;
+    height: 20rem;
+  }
+
+  .hang-col {
+    flex: 1 1 0;
+    max-width: 11rem;
+    height: 100%;
+  }
+
+  .hang-col:nth-child(1) {
+    height: 88%;
+  }
+
+  .hang-col:nth-child(3) {
+    height: 76%;
+  }
+
+  .hang-col img:first-child {
+    margin-top: 0;
+  }
+
+  .page-hero.has-side {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .hero-side {
+    max-width: 30rem;
+    padding-top: 0;
+  }
 }
 
-.no-anim *,
-.no-anim *::after {
-  transition: none !important;
+@media (max-width: 1000px) {
+  .sec-top,
+  .together {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sec-top > :not(.sec-head) {
+    max-width: 30rem;
+  }
+
+  .sec-top.is-flipped .sec-head {
+    order: 0;
+  }
+
+  .together {
+    padding: 2rem;
+  }
 }
 
 /* Narrow screens: the logo docks beside the account links, above a full-width curtain. */
@@ -888,7 +2517,8 @@ a:focus-visible,
     clip-path: inset(-50% -50% -50% -50%);
   }
 
-  .covers {
+  .covers,
+  .index {
     display: none;
   }
 
@@ -904,7 +2534,11 @@ a:focus-visible,
     order: 1;
     min-height: 3.4rem;
     margin-left: auto;
-    gap: 1.5rem;
+    gap: 1.1rem;
+  }
+
+  .nav a.nav-button {
+    padding: 0.4em 0.85em;
   }
 
   .nav-main {
@@ -920,35 +2554,140 @@ a:focus-visible,
   }
 
   .hero {
-    margin-top: 0;
+    margin-top: 2rem;
   }
 
-  .pages {
-    mask-image: linear-gradient(transparent 5.6rem, #000 7.6rem);
+  .tagline {
+    font-size: 17px;
+  }
+
+  .tagline span {
+    white-space: normal;
+    text-wrap: balance;
   }
 
   .page {
-    top: 8.5rem;
-    width: calc(100vw - 2 * var(--page-l));
+    --page-r: 1.25rem;
+    font-size: 16px;
   }
 
-  .page-text {
-    min-height: 0;
-    margin-bottom: 2.5rem;
+  .page h2 {
+    font-size: clamp(2rem, 9.4vw, 2.6rem);
+  }
+
+  .legend {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .hang {
+    height: 15rem;
+    gap: 8px;
+  }
+
+  .sec {
+    padding-top: 4.5rem;
+  }
+
+  .row-label {
+    flex-wrap: wrap;
+    margin-top: 2.5rem;
+  }
+
+  .strip {
+    --card-w: 8.25rem;
+    gap: 12px;
+  }
+
+  .trio {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .player {
+    aspect-ratio: 16 / 11;
+    border-radius: 10px;
+  }
+
+  /* No room for the open subtitles menu on a frame this small. */
+  .player-menu {
+    display: none;
+  }
+
+  .player-options .pill:nth-child(n + 2) {
+    display: none;
+  }
+
+  .who ul {
+    gap: 1rem;
+  }
+
+  .avatar {
+    width: 54px;
+    height: 54px;
+    font-size: 22px;
+  }
+
+  .together {
+    padding: 1.5rem;
+  }
+
+  .together .strip {
+    --card-w: 4.6rem;
+    gap: 10px;
+  }
+
+  .ui-game {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .wall {
+    grid-template-columns: repeat(10, 6.5rem);
+    margin-top: 2.5rem;
+  }
+
+  .album-top {
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 16px;
+  }
+
+  .save {
+    min-height: 23rem;
+  }
+
+  .save-poster {
+    width: 11rem;
+  }
+
+  .popover {
+    top: 4.5rem;
+    left: 5rem;
+    width: min(16.5rem, calc(100% - 5rem));
+  }
+
+  .taste-file {
+    min-width: 0;
+    padding: 12px;
+  }
+
+  .handoff-row {
+    gap: 8px;
+  }
+
+  .foot-main {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .foot-small {
+    margin-top: 3rem;
   }
 
   .waitlist {
-    width: calc(100vw - 1.5rem);
-    max-height: calc(100dvh - 1.5rem);
-  }
-
-  .waitlist-body {
-    padding: 1.5rem 1.25rem;
-  }
-
-  .waitlist-close {
-    top: 0.75rem;
-    right: 0.75rem;
+    padding: 1.25rem;
   }
 }
 
@@ -976,26 +2715,25 @@ html:not(.js) .hero {
 
 html:not(.js) .curtain,
 html:not(.js) .mini,
-html:not(.js) .covers {
+html:not(.js) .index,
+html:not(.js) .covers,
+html:not(.js) .hang {
   display: none;
 }
 
 html:not(.js) .pages {
   position: static;
+  overflow: visible;
+  pointer-events: auto;
+  -webkit-mask-image: none;
   mask-image: none;
-}
-
-html:not(.js) .page-text {
-  min-height: 0;
-  margin: 0 0 2.5rem;
 }
 
 html:not(.js) .page {
   position: static;
-  width: auto;
-  max-width: 60rem;
+  max-width: 66rem;
   max-height: none;
-  margin: 0 auto 4rem;
+  margin: 0 auto 6rem;
   overflow: visible;
   opacity: 1;
   visibility: visible;
@@ -1003,8 +2741,12 @@ html:not(.js) .page {
   scroll-margin-top: 2rem;
 }
 
+html:not(.js) .page-hero {
+  min-height: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .mark-svg {
+  :root {
     animation: none;
   }
 
@@ -1012,20 +2754,16 @@ html:not(.js) .page {
   .cover,
   .panel,
   .page,
-  .page.is-active {
+  .page.is-active,
+  .band-art,
+  .band-art img,
+  .button .i,
+  .foot-next .i {
     transition-duration: 0s;
     transition-delay: 0s;
   }
 
   .page.is-active {
     transition: opacity 0.3s ease;
-  }
-
-  /* Fade only; transform isn't transitioned, so the dialog doesn't move. */
-  .waitlist {
-    transition:
-      opacity 0.15s ease,
-      overlay 0.15s allow-discrete,
-      display 0.15s allow-discrete;
   }
 }
