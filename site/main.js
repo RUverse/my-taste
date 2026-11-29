@@ -38,18 +38,14 @@
   const addBand = (x, width, alpha, gap) => {
     const el = document.createElement("div");
     el.className = gap ? "band is-gap" : "band";
-    x = Math.round(x);
-    width = Math.round(width);
-    el.style.setProperty("--x", `${x}px`);
-    el.style.setProperty("--w", `${width}px`);
+    el.style.setProperty("--x", `${Math.round(x)}px`);
+    el.style.setProperty("--w", `${Math.round(width)}px`);
     el.style.setProperty("--a", alpha.toFixed(3));
     slant(el);
     backLayer.append(el);
-    const band = { el, gap, x, width, center: x + width / 2, art: null };
-    bands.push(band);
+    bands.push({ el, gap, center: x + width / 2 });
     movers.push({
       el,
-      band,
       // Both layers start at the same left edge.
       edge: () => backLayer.offsetLeft + el.offsetLeft + el.offsetWidth / 2,
       offset: 0,
@@ -66,104 +62,22 @@
     addBand(x + between(0, 200), between(3, 45), between(0.5, 0.85), true);
   }
 
-  // Cover art: a few bands beside the hero carry a column of posters, game covers, and album
-  // covers, exactly as wide as the band. The first list goes on the rectangle that covers the
-  // small logo, the rest on the bands from left to right.
-  const ART = [
-    ["interstellar", "a_ram", "g_hades", "severance", "spirited"],
-    ["spiderverse", "a_kida", "bear", "g_celeste", "a_blonde", "her"],
-    ["shogun", "a_currents", "eeaao", "g_outerwilds", "madmax"],
-    ["g_eldenring", "dune2", "a_okcomputer", "arcane", "a_brat"],
-    ["parasite", "a_tpab", "g_bg3", "andor"],
-    ["arrival", "a_darkside", "g_hollowknight", "a_rumours", "dune1"],
-  ];
-  const PER_SIDE = 3;
-  const makeArt = (keys) => {
-    const el = document.createElement("div");
-    el.className = "band-art";
-    for (const key of keys) {
-      const img = new Image();
-      const square = key.startsWith("a_");
-      img.alt = "";
-      img.decoding = "async";
-      img.width = square ? 320 : 300;
-      img.height = square ? 320 : 450;
-      img.addEventListener("load", () => img.classList.add("is-in"), { once: true });
-      img.src = `art/${key}.webp`;
-      el.append(img);
-    }
-    return el;
-  };
-  // The rectangles over the small logo hide the bands behind them, so the top one carries art
-  // itself. On narrow screens they are not shown at all.
-  const topCover = document.querySelector(".cover:last-child");
-  let coverArt = null;
-  let dressed = "";
-  // Picks the bands that get art: in front, clear of the hero and of the covers, wide enough
-  // to read a cover, and not overlapping another band with art. The nearest few on each side win.
-  const dressBands = (heroLeft, heroRight) => {
-    const layerLeft = backLayer.offsetLeft;
-    const visible = window.innerWidth - layerLeft;
-    // offsetLeft ignores the slide that takes the covers away on a page.
-    const coverEdge = topCover.offsetWidth ? topCover.offsetLeft + topCover.offsetWidth - layerLeft : -Infinity;
-    if (topCover.offsetWidth >= 96 && !coverArt) {
-      coverArt = makeArt(ART[0]);
-      topCover.append(coverArt);
-    } else if (topCover.offsetWidth < 96 && coverArt) {
-      coverArt.remove();
-      coverArt = null;
-    }
-    const able = bands.filter(
-      (band) =>
-        !band.gap &&
-        band.el.parentElement === frontLayer &&
-        band.width >= 96 &&
-        band.x >= coverEdge &&
-        band.x + 60 <= visible,
-    );
-    const clear = (list) => {
-      const out = [];
-      for (const band of list) {
-        if (out.length === PER_SIDE) break;
-        if (out.every((other) => band.x + band.width <= other.x - 4 || band.x >= other.x + other.width + 4)) {
-          out.push(band);
-        }
-      }
-      return out;
-    };
-    const left = clear(able.filter((band) => band.x + band.width <= heroLeft - 12).sort((a, b) => b.x - a.x));
-    const right = clear(able.filter((band) => band.x >= heroRight - 8).sort((a, b) => a.x - b.x));
-    const chosen = [...left, ...right].sort((a, b) => a.x - b.x);
-    const key = chosen.map((band) => band.x).join();
-    if (key === dressed) return;
-    dressed = key;
-    for (const band of bands) {
-      if (band.art) band.art.remove();
-      band.art = null;
-    }
-    chosen.forEach((band, index) => {
-      band.art = makeArt(ART[1 + (index % (ART.length - 1))]);
-      band.el.append(band.art);
-    });
-  };
-
   // Every band crossing the hero sits in front of it except the few nearest its middle, so the
   // hero reads as standing among them. The thin gaps stay behind; in front they cut the letters.
   const hero = document.querySelector(".hero");
   const layerBands = () => {
-    // offsetLeft ignores transforms, so this is the hero's home position even on a page.
-    const left = hero.offsetLeft - backLayer.offsetLeft;
-    const middle = left + hero.offsetWidth / 2;
+    // offsetLeft ignores the hero's transform, so this is its home position even on a page.
+    const middle = hero.offsetLeft + hero.offsetWidth / 2 - backLayer.offsetLeft;
     const keepBehind = hero.offsetWidth * 0.17;
     for (const band of bands) {
       const front = !band.gap && Math.abs(band.center - middle) > keepBehind;
       const layer = front ? frontLayer : backLayer;
       if (band.el.parentElement !== layer) layer.append(band.el);
     }
-    dressBands(left, left + hero.offsetWidth);
   };
   layerBands();
   window.addEventListener("resize", layerBands);
+
 
   // Curtain panels: offset from the curtain's edge (px), shade, opacity, and stagger.
   const curtain = document.querySelector(".curtain");
@@ -195,8 +109,7 @@
     movers.push({ el: fill, edge: () => el.getBoundingClientRect().left, live: true, offset: 0, target: 0 });
   });
 
-  // The cursor pushes the closest rectangles a little to either side, and the art on a band
-  // near it shows a little more.
+  // The cursor pushes the closest rectangles a little to either side.
   const RADIUS = 150;
   const MAX_PUSH = 22;
   let edges = [];
@@ -225,16 +138,13 @@
   };
   const aim = (x) => {
     movers.forEach((mover, index) => {
-      const art = mover.band && mover.band.art;
       if (x === null) {
         mover.target = 0;
-        if (art) art.style.removeProperty("--near");
         return;
       }
       const u = (edges[index] - x) / RADIUS;
       // u·e^(−u²) peaks at u ≈ 0.707 with 0.429, and passes smoothly through 0 at the cursor.
       mover.target = (MAX_PUSH / 0.429) * u * Math.exp(-u * u);
-      if (art) art.style.setProperty("--near", Math.exp(-u * u).toFixed(2));
     });
     if (!frame) frame = requestAnimationFrame(step);
   };
@@ -329,11 +239,14 @@
       return;
     }
     body.classList.toggle("is-page", next !== null);
+    // From the home view the page rides in with the sheet; between pages it fades.
+    body.classList.toggle("is-arriving", current === null && next !== null);
     pages.forEach((page, key) => {
-      // The page being left stays rendered while it fades out.
+      // The page being left stays rendered while it fades out, or slides out with the sheet.
       if (key === current && key !== next) {
         page.classList.add("is-leaving");
-        window.setTimeout(() => page.classList.remove("is-leaving"), 400);
+        window.clearTimeout(page.leaving);
+        page.leaving = window.setTimeout(() => page.classList.remove("is-leaving"), 800);
       }
       page.classList.toggle("is-active", key === next);
       page.inert = key !== next;
@@ -347,7 +260,8 @@
     mini.inert = next === null;
     const wasOpen = current !== null;
     current = next;
-    scroller.scrollTop = 0;
+    // Going home, the page keeps its place while it slides away; the next one starts at the top.
+    if (next) scroller.scrollTop = 0;
     buildIndex(next ? pages.get(next) : null);
     if (section) scrollToSection(section, false);
     if (focus && next) {

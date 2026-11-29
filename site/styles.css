@@ -43,9 +43,6 @@
   --field: rgb(0 0 0 / 0.025);
   --field-edge: rgb(0 0 0 / 0.18);
   --error: #b3261e;
-  /* How strongly cover art shows through a band, and the shade on its left side. */
-  --art: 0.3;
-  --art-shade: rgb(0 0 0 / 0.1);
   --hang-shade: rgb(0 0 0 / 0.12);
   /* The app's own accent, used inside the pieces of app interface. */
   --ui: #f47b42;
@@ -109,8 +106,6 @@
     --field: rgb(255 255 255 / 0.04);
     --field-edge: rgb(255 255 255 / 0.18);
     --error: #ff8a80;
-    --art: 0.36;
-    --art-shade: rgb(0 0 0 / 0.45);
     --hang-shade: rgb(0 0 0 / 0.3);
     --accent: oklch(0.77 0.13 calc(var(--hue-start) + var(--spin)));
     --accent-2: oklch(0.65 0.19 calc(var(--hue-start) + var(--spin)));
@@ -212,7 +207,7 @@ pre {
   left: clamp(24px, 9vw, 160px);
 }
 
-/* Inside the stage: above the logo, below the hero's text. */
+/* Inside the stage: above the hero, below its buttons and the curtain. */
 .bands-front {
   z-index: 2;
 }
@@ -241,42 +236,6 @@ pre {
   background:
     linear-gradient(to right, var(--shadow), transparent 65%),
     color-mix(in srgb, var(--gap) calc(var(--a) * 100%), transparent);
-}
-
-/* Cover art printed on a band: a column exactly as wide as the band, washed out and fading
-   towards the floor. It brightens a little as the cursor comes near (--near, from main.js). */
-.band-art {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  opacity: calc(var(--art) + var(--near, 0) * 0.34);
-  filter: saturate(calc(0.45 + var(--near, 0) * 0.55));
-  -webkit-mask-image: linear-gradient(#000, rgb(0 0 0 / 0.72) 40%, rgb(0 0 0 / 0.12) 78%, transparent 96%);
-  mask-image: linear-gradient(#000, rgb(0 0 0 / 0.72) 40%, rgb(0 0 0 / 0.12) 78%, transparent 96%);
-  transition:
-    opacity 0.5s ease,
-    filter 0.5s ease;
-}
-
-.band-art::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to right, var(--art-shade), transparent 65%);
-}
-
-.band-art img {
-  display: block;
-  flex: none;
-  width: 100%;
-  height: auto;
-  opacity: 0;
-  transition: opacity 0.9s ease;
-}
-
-.band-art img.is-in {
-  opacity: 1;
 }
 
 /* Top bar */
@@ -375,7 +334,8 @@ pre {
   overflow: hidden;
 }
 
-/* No stacking context here: the logo goes behind the front bands and the text in front. */
+/* No stacking context here: the logo and the text stand among the bands, as before, while the
+   buttons sit in front so the bands' shadows don't stripe them. */
 .hero {
   position: relative;
   width: var(--hero-w);
@@ -420,11 +380,6 @@ pre {
   stop-color: oklch(0.65 0.19 calc(var(--hue-start) + var(--spin)));
 }
 
-.hero-copy {
-  position: relative;
-  z-index: 3;
-}
-
 .tagline {
   margin: calc(var(--hero-w) * 0.025) 0 0;
   color: var(--ink);
@@ -452,6 +407,8 @@ pre {
 }
 
 .hero-actions {
+  position: relative;
+  z-index: 3;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -640,6 +597,7 @@ pre {
 }
 
 .is-page .pages {
+  overflow-x: hidden;
   overflow-y: auto;
   pointer-events: auto;
 }
@@ -678,6 +636,27 @@ pre {
     opacity: 0;
     transform: translateX(2rem);
   }
+
+  /* Opened from the home view, it starts where the sheet starts: off the right edge. */
+  .is-arriving .page.is-active {
+    opacity: 1;
+    transform: translateX(105vw);
+  }
+}
+
+/* From and to the home view a page is part of the sheet: it rides in and out with it, with
+   the sheet's distance, timing, and delay, and does not fade. Only a change from one page to
+   another fades, because the sheet stays where it is. */
+.is-arriving .page.is-active {
+  transition: transform 0.7s var(--snap) 0.12s;
+}
+
+body:not(.is-page) .page.is-leaving {
+  max-height: 100000px;
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(105vw);
+  transition: transform 0.7s var(--snap);
 }
 
 /* A page being left keeps a viewport's height so it never lengthens the scroll of the next. */
@@ -711,6 +690,10 @@ pre {
 }
 
 .eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
   color: var(--accent);
   font-size: 13px;
   font-weight: 500;
@@ -1136,6 +1119,7 @@ pre {
   width: 18px;
   height: 18px;
   border-radius: 5px;
+  object-fit: cover;
 }
 
 .pill.is-on {
@@ -1886,10 +1870,162 @@ span.badge {
 
 .meter span {
   display: block;
-  width: 85.7%;
+  width: var(--v, 85.7%);
   height: 100%;
   border-radius: 3px;
   background: linear-gradient(to right, var(--accent), var(--accent-2));
+}
+
+/* For you: picks with their reasons, what fits a collection, and a taste written down. */
+.picks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  max-width: var(--content);
+  margin: 2.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pick {
+  display: grid;
+  grid-template-columns: 6.25rem minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+  padding: 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.pick > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.pick b,
+.pick small {
+  display: block;
+}
+
+.pick b {
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.pick small {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.pick p {
+  margin-top: 0.6rem;
+  color: var(--soft);
+}
+
+/* Where a pick can be played. */
+.where {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 0.75rem;
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.where img,
+.where .badge {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+}
+
+.where .badge .i {
+  width: 11px;
+  height: 11px;
+}
+
+.result .where {
+  flex: none;
+  margin: 0 0 0 auto;
+}
+
+.ui-actions {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.chat-head .ui-muted {
+  margin-left: auto;
+  font-weight: 400;
+}
+
+.fits {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px 16px;
+}
+
+.fits > small {
+  padding: 2px 4px 4px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.fits .result {
+  margin-top: 0;
+}
+
+.add {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-left: auto;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--ink);
+}
+
+.add .i {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.2;
+}
+
+.traits {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.traits li {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.traits .meter {
+  margin: 0;
 }
 
 /* Taste collections: the Save to popover on a poster. */
@@ -2017,6 +2153,10 @@ span.badge {
   margin-top: 10px;
   color: var(--ink);
   line-height: 1.45;
+}
+
+.chat-you p:first-child {
+  margin-top: 0;
 }
 
 .attachment {
@@ -2483,6 +2623,11 @@ span.badge {
     max-width: 30rem;
   }
 
+  .picks {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 30rem;
+  }
+
   .sec-top.is-flipped .sec-head {
     order: 0;
   }
@@ -2755,8 +2900,6 @@ html:not(.js) .page-hero {
   .panel,
   .page,
   .page.is-active,
-  .band-art,
-  .band-art img,
   .button .i,
   .foot-next .i {
     transition-duration: 0s;
@@ -2765,5 +2908,10 @@ html:not(.js) .page-hero {
 
   .page.is-active {
     transition: opacity 0.3s ease;
+  }
+
+  .is-arriving .page.is-active,
+  body:not(.is-page) .page.is-leaving {
+    transition: none;
   }
 }

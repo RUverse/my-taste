@@ -2,16 +2,15 @@
 
 The landing page for MyTaste: a static site with no build step and no dependencies.
 
-- `index.html` — the hero ("My" with the `.taste` wordmark, a two-line header, and two
-  buttons), the top bar, and one `<article class="page">` per page: Watch, Play, Listen, Taste
-  collections, Self-host, and Sign in. A page is a heading beside hanging columns of covers,
+- `index.html` — the hero ("My" with the `.taste` wordmark, a short header, and two buttons),
+  the top bar, and one `<article class="page">` per page: Watch, Play, Listen, Taste
+  collections, For you, Self-host, and Sign in. A page is a heading beside hanging columns of covers,
   then numbered sections (`<section class="sec" data-index="…">`), each with a title, a
   paragraph, and a piece of the app's interface drawn in HTML and CSS: poster rows, the
   services panel, the player, the Save to popover, the `.taste` manifest, and so on.
 - `styles.css` — layout, the curtain transition, the interface pieces, and the light and dark
   themes, which follow the OS setting.
-- `main.js` — draws the background bands and their cover art, nudges the bands closest to the
-  cursor, opens pages from the URL hash (`#watch`, `#taste-collections`, …), lists the open
+- `main.js` — draws the background bands, nudges the bands closest to the cursor, opens pages from the URL hash (`#watch`, `#taste-collections`, …), lists the open
   page's sections under the small logo, and sends the waitlist form.
 - `art/` — posters, game covers, album covers, one backdrop, and service logos as small WebP
   files (300 px wide; see [Art](#art)).
@@ -23,17 +22,10 @@ The landing page for MyTaste: a static site with no build step and no dependenci
 The background is a set of semi-transparent vertical rectangles whose overlaps make the
 banding; their layout is seeded, so it is the same on every visit, and their sizes are in
 pixels, so phones show fewer rectangles rather than narrower ones. The rectangles crossing
-the hero sit in front of the logo except the few nearest its middle, so the logo stands among
-them, while the hero's text and buttons sit in front of them all. Each one darkens towards its
-left side like a shadow, and they hang from just under the top bar with slanted top edges,
-like a curtain.
-
-A few bands beside the hero carry cover art: a column of posters, game covers, and album
-covers exactly as wide as the band, washed out and fading towards the floor. `main.js` picks
-the bands (`dressBands`): in front, clear of the hero, at least 96 px wide, not overlapping
-another band with art, and at most three on each side. The rectangle that hides the small
-logo carries a column too, because it covers the bands behind it. Art near the cursor shows a
-little more. Phones have no room beside the hero, so no art is loaded there.
+the hero sit in front of it except the few nearest its middle, so the logo and its text stand
+among them; only the two buttons sit in front of them all, so the bands' shadows don't stripe
+them. Each band darkens towards its left side like a shadow, and they hang from just under the
+top bar with slanted top edges, like a curtain. The landing view carries no pictures.
 
 The "My" is an SVG whose gradient turns slowly around the colour wheel and glows in the same
 colour. The page accent (`--accent`: the header's second line, section numbers, tags) follows
@@ -46,12 +38,25 @@ behind them all along (`--dock-*` in `styles.css`) and, under it, the list of th
 sections. The page scrolls on its own layer over the curtain; the list marks the section in
 view, and its links scroll to a section and put it in the address (`#watch-player`), so a
 section can be linked to. Rows of covers run off the right edge and can be swiped along.
+Closed pages are not rendered, so their pictures are fetched only when a page is opened.
 Escape, the browser's back button, or a click on the small logo returns home. Addresses from
 the earlier site (`#media-server`, `#share-collections`, `#login`) open the page that
 replaced them.
 
 `prefers-reduced-motion` turns off the hue cycle, the cursor effect, and the slides. Without
 JavaScript the pages are plain sections below the hero.
+
+## What is real and what is planned
+
+The pages describe the app as it is, with two kinds of exception, each marked on the page:
+
+- **Coming next** (the tag on "For your agents" and "For other people" under Taste
+  collections): handing a collection to an agent or a friend as a `.taste` file. Remove a tag
+  when its feature is in `dev`.
+- **On the roadmap** (the tag on the For you page): finding what to watch, play, or hear next
+  from your taste. Nothing on that page is built; it shows what the feature should be, and
+  `docs/taste-discovery.md` is its plan. The landing header ("Your taste finds what's next")
+  refers to it as well.
 
 ## Waitlist
 
@@ -74,8 +79,8 @@ albums, `svc_` for services, and `bd_` for backdrops. The names, years, ratings,
 shown beside them are examples, never a real library or account.
 
 To add a picture, save it as WebP at the same size as its neighbours (300×450 for posters and
-game covers, 320×320 for albums) and reference it from `index.html`, or from the `ART` lists
-in `main.js` for the bands. Delete pictures that are no longer referenced.
+game covers, 320×320 for albums) and reference it from `index.html`. Delete pictures that are
+no longer referenced.
 
 ## Preview
 
