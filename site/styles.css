@@ -625,12 +625,24 @@ pre {
   display: none;
 }
 
-/* The page being left waits underneath, exactly where it was, until the next one has covered
-   it. The scroller is back at the top by then, so main.js shifts it up by how far it had been
-   scrolled (--left-at). */
+/* The pages are a stack in the order of the menu: a page lies on top of every page to its left.
+   Opening one further right slides it in over the page being left; opening one further left
+   slides the page being left away and uncovers it. main.js marks which way it goes (is-above,
+   is-below). */
+
+/* The page being left stays exactly where it was until it is out of sight. The scroller is
+   back at the top by then, so main.js shifts it up by how far it had been scrolled
+   (--left-at). That shift is a `translate`, so it never takes part in the slide. */
 .page.is-leaving {
   z-index: 1;
-  transform: translateY(var(--left-at, 0px));
+  translate: 0 var(--left-at, 0px);
+}
+
+/* Left for a page underneath it: it slides off to the right. */
+.page.is-leaving.is-above {
+  z-index: 3;
+  transform: translateX(calc(100% + 3rem));
+  transition: transform 0.7s var(--snap);
 }
 
 /* Left for the home view, it rides out with the sheet instead. */
@@ -651,6 +663,11 @@ body:not(.is-page) .page.is-leaving {
   transition: transform 0.7s var(--snap) 0.12s;
 }
 
+/* Uncovered by the page that was on top of it: it is simply there. */
+.page.is-active.is-below {
+  transition: none;
+}
+
 /* Where a page starts from when it appears. These come after the rules above on purpose: a
    starting style is an ordinary rule in the cascade, and an earlier one would lose to them. */
 @starting-style {
@@ -662,6 +679,11 @@ body:not(.is-page) .page.is-leaving {
   /* From the home view: where the sheet starts, further out. */
   .is-arriving .page.is-active {
     transform: translateX(105vw);
+  }
+
+  /* Under the page being left: already in place. */
+  .page.is-active.is-below {
+    transform: none;
   }
 }
 
@@ -2910,7 +2932,8 @@ html:not(.js) .page-hero {
     transition: opacity 0.3s ease;
   }
 
-  body:not(.is-page) .page.is-leaving {
+  body:not(.is-page) .page.is-leaving,
+  .page.is-leaving.is-above {
     transition: none;
   }
 }

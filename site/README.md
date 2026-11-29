@@ -32,9 +32,11 @@ colour. The page accent (`--accent`: the header's second line, section numbers, 
 the same hue. The animation is stepped, so the page restyles only a few times a second.
 
 Opening a page sweeps more rectangles in from the right like a curtain until the hero is
-hidden, ending with a solid sheet. Every page carries the sheet's colour and shadow itself:
-from the home view it rides in with the sheet, and when another page is opened the new one
-slides in over the one being left, which waits underneath until it is covered. At the same time a few opaque rectangles
+hidden, ending with a solid sheet. Every page carries the sheet's colour and shadow itself,
+and the pages are a stack in the order of the menu: each lies on top of the pages to its
+left. From the home view a page rides in with the sheet. Opening a page further right slides
+it in over the one being left, which waits underneath until it is covered; opening one
+further left slides the page being left away to the right and uncovers it. At the same time a few opaque rectangles
 in the top-left corner slide off the screen, uncovering a small copy of the logo that was
 behind them all along (`--dock-*` in `styles.css`) and, under it, the list of the page's
 sections. The page scrolls on its own layer over the curtain; the list marks the section in

@@ -164,6 +164,8 @@
   const pageLinks = document.querySelectorAll("a[data-page]");
   const scroller = document.querySelector(".pages");
   const mini = document.querySelector(".mini");
+  // The pages are a stack in the order of the menu: each lies on top of those to its left.
+  const order = [...new Set([...document.querySelectorAll(".nav a[data-page]")].map((link) => link.dataset.page))];
   // Addresses from before the pages were renamed.
   const MOVED = { "media-server": "watch", "share-collections": "taste-collections", login: "sign-in" };
   let current = null;
@@ -239,29 +241,35 @@
       return;
     }
     body.classList.toggle("is-page", next !== null);
-    // From the home view the page rides in with the sheet; between pages it slides over the last.
+    // From the home view the page rides in with the sheet. Between pages, one further right in
+    // the menu slides in over the page being left; one further left is uncovered as the page
+    // being left slides away.
     body.classList.toggle("is-arriving", current === null && next !== null);
+    const back = current !== null && next !== null && order.indexOf(next) < order.indexOf(current);
     pages.forEach((page, key) => {
       if (key === next && page.classList.contains("is-leaving")) {
-        // Reopened while still on its way out: render it afresh, so it comes in from the edge.
+        // Reopened while still on its way out: render it afresh, so it starts from its place
+        // in the stack.
         window.clearTimeout(page.leaving);
-        page.classList.remove("is-leaving");
+        page.classList.remove("is-leaving", "is-above");
         page.style.removeProperty("--left-at");
         page.style.display = "none";
         void page.offsetWidth;
         page.style.removeProperty("display");
       } else if (key === current && key !== next) {
-        // The page being left stays rendered until the next one has slid over it, or until it
-        // has slid out with the sheet. Between pages the scroller goes back to the top at once,
-        // so the page underneath is held where it was.
+        // The page being left stays rendered until it is out of sight: covered by the next
+        // one, slid off it, or gone with the sheet. Between pages the scroller goes back to
+        // the top at once, so the page being left is held where it was.
         page.classList.add("is-leaving");
+        page.classList.toggle("is-above", back);
         page.style.setProperty("--left-at", next ? `${-scroller.scrollTop}px` : "0px");
         window.clearTimeout(page.leaving);
         page.leaving = window.setTimeout(() => {
-          page.classList.remove("is-leaving");
+          page.classList.remove("is-leaving", "is-above");
           page.style.removeProperty("--left-at");
         }, 800);
       }
+      page.classList.toggle("is-below", key === next && back);
       page.classList.toggle("is-active", key === next);
       page.inert = key !== next;
     });
