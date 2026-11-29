@@ -333,6 +333,18 @@ subtitles (PGS, VobSub) are drawn into a converted video. Playback needs ffmpeg 
 
 See [deployment options](docs/deployment.md) for Docker and native-host guidance.
 
+## Roadmap
+
+What is planned, with the document that describes it:
+
+- **Finding by taste.** A few picks for tonight from what you save, finish, and replay, each
+  with its reason, and suggestions that fit a collection. A proposal, not started:
+  [finding by taste](docs/taste-discovery.md).
+- **Portable collections.** `.taste` files in and out of MyTaste:
+  [portable collections design](docs/taste-collections.md).
+- **Music.** Playing through Spotify, music that keeps playing while you browse, and SoundCloud
+  links: [music plan](docs/music.md).
+
 ## Development
 
 ```bash
