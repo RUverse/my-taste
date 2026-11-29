@@ -39,7 +39,9 @@
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css">
+  <!-- The host caches styles.css and main.js for hours: raise ?v= here and on the script
+       below whenever either file changes, so a new page never runs with old ones. -->
+  <link rel="stylesheet" href="styles.css?v=2">
   <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
@@ -1263,6 +1265,6 @@
     <div class="cover" style="--f0: 0.6; --fw: 0.4; --dy: -12px; --sl: 2px; --sr: 10px; --shade: var(--cover-3); --open-delay: 0s; --close-delay: 0.08s"></div>
   </div>
 
-  <script src="main.js" defer></script>
+  <script src="main.js?v=2" defer></script>
 </body>
 </html>

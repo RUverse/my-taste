@@ -118,6 +118,12 @@ python3 -m http.server -d site 4173
 Then open <http://127.0.0.1:4173>. Any static host can serve the folder as is; keep the asset
 paths relative so it also works from a subdirectory.
 
+## Releasing a change
+
+The host serves `styles.css` and `main.js` with a cache lifetime of several hours, and
+`index.html` with none. So whenever either file changes, raise the `?v=` number on both links
+in `index.html`; otherwise visitors get the new page with the old styles or script.
+
 ## Checks
 
 ```bash
