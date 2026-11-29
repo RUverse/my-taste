@@ -3,31 +3,103 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MyTaste — extract your taste</title>
-  <meta name="description" content="Watch all your media, streaming or local, in a single interface. Create collections to share with others or add other people's collections.">
+  <title>MyTaste — open-source Plex alternative for all your media</title>
+  <meta name="description" content="MyTaste is a free, open-source, self-hosted alternative to Plex and Jellyfin. Your streaming services, your own files, your games and your albums in one library, with taste collections for you, your friends and your AI agents.">
+  <link rel="canonical" href="https://mytaste.cc/">
+  <!-- How a link to the site looks when it is shared. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyTaste">
+  <meta property="og:title" content="MyTaste — open-source Plex alternative for all your media">
+  <meta property="og:description" content="MyTaste is a free, open-source, self-hosted alternative to Plex and Jellyfin. Your streaming services, your own files, your games and your albums in one library, with taste collections for you, your friends and your AI agents.">
+  <meta property="og:url" content="https://mytaste.cc/">
+  <meta property="og:image" content="https://mytaste.cc/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The MyTaste logo over dark vertical bands, with the line: Everything you watch, play and listen to.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- What MyTaste is, for search engines. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "MyTaste",
+    "url": "https://mytaste.cc/",
+    "description": "MyTaste is a free, open-source, self-hosted alternative to Plex and Jellyfin. Your streaming services, your own files, your games and your albums in one library, with taste collections for you, your friends and your AI agents.",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Any system with Python 3.11 or later, or Docker",
+    "license": "https://opensource.org/licenses/MIT",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "sameAs": ["https://github.com/RUverse/my-taste"],
+    "keywords": "open-source Plex alternative, Jellyfin alternative, self-hosted media server, streaming guide, Steam and Game Pass library, music albums, taste collections"
+  }
+  </script>
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css">
+  <!-- The host caches styles.css and main.js for hours: raise ?v= here and on the script
+       below whenever either file changes, so a new page never runs with old ones. -->
+  <link rel="stylesheet" href="styles.css?v=2">
   <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
+  <!-- Icons, drawn with <use href="#i-name">. -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.5 4.5h11v15.5l-5.5-4-5.5 4V4.5Z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 6.8a4.3 4.3 0 0 1 7.5 2.7c0 5.4-7.5 10-7.5 10Z"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 20.5a6 6 0 0 1-6-6c0-3.5 2.5-5.5 3.5-8.5 1.5 1.5 2 3 2 4.5 1-.5 2-2 2.2-3.5 2.3 2 4.3 4.6 4.3 7.5a6 6 0 0 1-6 6Z"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M10 4.5 11.6 9l4.4 1.5-4.4 1.6L10 16.5l-1.6-4.4L4 10.5 8.4 9 10 4.5ZM17.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="15" rx="2"/><path d="M8 4.5v15M16 4.5v15M4 9h4M4 15h4M16 9h4M16 15h4"/></symbol>
+    <symbol id="i-tv" viewBox="0 0 24 24"><rect x="3.5" y="6.5" width="17" height="11.5" rx="2"/><path d="m9 3.5 3 3 3-3M8.5 21h7"/></symbol>
+    <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.8 14a4 4 0 0 0 6.4 0M9.5 9.8h.01M14.5 9.8h.01"/></symbol>
+    <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M14.5 4.5c3 0 5 2 5 5 0 3.5-3.5 6.5-7 8.5l-5-5c2-3.5 5-8.5 7-8.5Z"/><path d="M9.5 10H6l-2 3 3.5.5M14 14.5V18l-3 2-.5-3.5M15 9h.01M5 19c.5-1.6 1.4-2.5 3-3"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4.5h8v5a4 4 0 0 1-8 0v-5ZM8 6.5H5a3 3 0 0 0 3 4M16 6.5h3a3 3 0 0 1-3 4M12 13.5v3M8.5 19.5h7l-1-3h-5l-1 3Z"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17.5V6.5l10-2v11"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.2l2 2h8.8A1.5 1.5 0 0 1 21 9.5v8A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5v-10Z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-captions" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M10.5 10.5a2 2 0 1 0 0 3M16.5 10.5a2 2 0 1 0 0 3"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4ZM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+    <symbol id="i-fullscreen" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5.5h16l-6 7v5.5l-4 1.5v-7l-6-7Z"/></symbol>
+    <symbol id="i-sort" viewBox="0 0 24 24"><path d="M4 7h10M4 12h7M4 17h4M17 6v12M14 15l3 3 3-3"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1-3.5 4-5 7-5s6 1.5 7 5"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3.5h7l4 4v13H7v-17ZM14 3.5v4h4"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z"/></symbol>
+    <symbol id="i-audio" viewBox="0 0 24 24"><path d="M5 14v-4M9 17V7M13 19V5M17 16V8M21 13v-2"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.5M12 18v2.5M3.5 12H6M18 12h2.5M6 6l1.8 1.8M16.2 16.2 18 18M18 6l-1.8 1.8M7.8 16.2 6 18"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7L8 5Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M11 6.5v11L3.5 12 11 6.5ZM20 6.5v11L12.5 12 20 6.5Z"/></symbol>
+    <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M13 6.5v11l7.5-5.5L13 6.5ZM4 6.5v11l7.5-5.5L4 6.5Z"/></symbol>
+    <symbol id="i-steam" viewBox="0 0 24 24"><path d="M11.98 0C5.68 0 .51 4.86.02 11.04l6.43 2.66c.55-.37 1.2-.59 1.91-.59h.19l2.86-4.14V8.9c0-2.5 2.03-4.52 4.52-4.52 2.5 0 4.53 2.03 4.53 4.53s-2.03 4.52-4.53 4.52h-.1l-4.08 2.91v.16a3.39 3.39 0 0 1-6.72.67L.44 15.27A12 12 0 0 0 11.98 24a12 12 0 1 0 0-24ZM7.54 18.21l-1.47-.61a2.55 2.55 0 0 0 4.64-.12 2.55 2.55 0 0 0-1.37-3.33 2.54 2.54 0 0 0-1.88-.03l1.52.63a1.88 1.88 0 0 1-1.44 3.47Zm11.42-9.3a3.02 3.02 0 1 0-6.04 0 3.02 3.02 0 0 0 6.04 0Zm-5.28 0a2.27 2.27 0 1 1 4.53 0 2.27 2.27 0 0 1-4.53 0Z"/></symbol>
+    <symbol id="i-gamepass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M5.2 4.7c4 1 10.6 9.7 13.5 14.7M18.8 4.7c-4 1-10.6 9.7-13.5 14.7" style="fill: none; stroke: var(--knock, #0a0a0a); stroke-width: 2.5"/></symbol>
+  </svg>
+
   <div class="bands" aria-hidden="true"></div>
 
   <header class="topbar">
     <nav class="nav nav-main" aria-label="Main">
-      <a href="#media-server" data-page="media-server">Media Server</a>
-      <a href="#share-collections" data-page="share-collections">Share Collections</a>
-      <a href="#taste-format" data-page="taste-format">.taste format</a>
-      <a href="https://github.com/RUverse/my-taste" rel="noopener">Github</a>
+      <a href="#watch" data-page="watch">Watch</a>
+      <a href="#play" data-page="play">Play</a>
+      <a href="#listen" data-page="listen">Listen</a>
+      <a href="#taste-collections" data-page="taste-collections">Taste collections</a>
+      <a href="#for-you" data-page="for-you">For you</a>
+      <a href="https://github.com/RUverse/my-taste" rel="noopener">GitHub</a>
     </nav>
     <nav class="nav nav-account" aria-label="Account">
-      <a href="#login" data-page="login">Login</a>
-      <a href="#self-host" data-page="self-host">Self-host</a>
+      <a href="#sign-in" data-page="sign-in">Sign in</a>
+      <a class="nav-button" href="#self-host" data-page="self-host">Self-host</a>
     </nav>
   </header>
 
@@ -64,9 +136,16 @@
           </svg>
         </a>
       </h1>
-      <p class="tagline">extract your taste for your agents or others</p>
-      <p class="intro">With My Taste you can watch all your media, streaming or local, in a single
-        interface. Create collections to share with others or add other people's collections.</p>
+      <div class="hero-copy">
+        <p class="tagline"><span>Everything you watch, play and listen to.</span> <span class="tagline-accent">Your taste finds what’s next,</span> <span class="tagline-accent">for you and for your agents.</span></p>
+        <p class="intro">Your streaming services, your own files, your games and your albums, in one
+          library. Save what you love into taste collections: MyTaste finds what fits them, and
+          your AI agents and friends can read them as a .taste file.</p>
+        <p class="hero-actions">
+          <a class="button button-solid" href="#self-host" data-page="self-host">Self-host it</a>
+          <a class="button" href="#sign-in" data-page="sign-in">Join the waitlist</a>
+        </p>
+      </div>
     </section>
 
     <div class="bands bands-front" aria-hidden="true"></div>
@@ -76,198 +155,1094 @@
     </div>
 
     <div class="pages">
-      <section class="page" id="media-server" aria-labelledby="media-server-title">
-        <div class="page-text">
-          <h2 id="media-server-title" tabindex="-1">Media Server</h2>
-          <p class="lead">Your streaming services and your own folders, mixed into one poster wall.</p>
-          <ul>
-            <li>Pick the services you pay for; MyTaste shows what they carry in your country.</li>
-            <li>Point it at a USB drive, a NAS share, or the folders Plex already uses. Files are
-              matched on TMDB and sorted in with everything else.</li>
-            <li>A built-in player: direct play or ffmpeg streaming, subtitles, audio choices, and
-              resume where you stopped.</li>
-            <li>Xbox Game Pass and Steam games sit beside the movies and series.</li>
+
+      <!-- ================================ Watch ================================ -->
+      <article class="page" id="watch" aria-labelledby="watch-title">
+        <header class="page-hero">
+          <div class="page-heading">
+            <p class="eyebrow">Watch · Movies &amp; series</p>
+            <h2 id="watch-title" tabindex="-1">Every service you pay for and every file you own, on one wall.</h2>
+            <p class="lead">Choose your streaming services, point MyTaste at your folders, and browse
+              them as a single catalog in one order. A film is a film, wherever it lives.</p>
+            <p class="legend">
+              <span class="legend-badges" aria-hidden="true"><img src="art/svc_netflix.webp" alt="" width="64" height="64" loading="lazy" decoding="async"><img src="art/svc_prime.webp" alt="" width="64" height="64" loading="lazy" decoding="async"><img src="art/svc_appletv.webp" alt="" width="64" height="64" loading="lazy" decoding="async"><img src="art/svc_max.webp" alt="" width="64" height="64" loading="lazy" decoding="async"><img src="art/svc_disney.webp" alt="" width="64" height="64" loading="lazy" decoding="async"><span class="badge badge-folder"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg></span></span>
+              The badges on a poster show where it lives.
+            </p>
+          </div>
+          <div class="hang" aria-hidden="true">
+            <div class="hang-col" style="--sl: 16px; --sr: 3px; --h: 43rem; --off: -1.9rem"><img src="art/interstellar.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><img src="art/severance.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><img src="art/madmax.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><img src="art/knivesout.webp" alt="" width="300" height="450" loading="lazy" decoding="async"></div>
+            <div class="hang-col" style="--sl: 4px; --sr: 22px; --h: 49rem; --off: 0rem"><img src="art/dune2.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><img src="art/bear.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><img src="art/spirited.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><img src="art/budapest.webp" alt="" width="300" height="450" loading="lazy" decoding="async"></div>
+            <div class="hang-col" style="--sl: 20px; --sr: 8px; --h: 38rem; --off: -4.4rem"><img src="art/parasite.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><img src="art/arcane.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><img src="art/shogun.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><img src="art/whiplash.webp" alt="" width="300" height="450" loading="lazy" decoding="async"></div>
+          </div>
+        </header>
+
+        <section class="sec" id="watch-wall" data-index="One wall">
+          <div class="sec-top">
+            <div class="sec-head">
+              <p class="kicker"><span class="num">01</span>One wall</p>
+              <h3>All your services in one poster wall</h3>
+              <p>Tell MyTaste your country and which services you subscribe to. It shows what they
+                carry right now, marks every poster with the services that have it, and the Watch
+                button opens the title there.</p>
+            </div>
+            <div class="ui" role="img" aria-label="Your services in the United States: Netflix, Disney Plus, Prime Video, HBO Max and Apple TV are on, Hulu is off, and a Movies folder is connected.">
+              <div class="ui-row"><b>Your services</b><span class="pill pill-sm">United States</span></div>
+              <div class="pills">
+                <span class="pill"><img src="art/svc_netflix.webp" alt="" width="64" height="64" loading="lazy" decoding="async">Netflix</span>
+                <span class="pill"><img src="art/svc_disney.webp" alt="" width="64" height="64" loading="lazy" decoding="async">Disney Plus</span>
+                <span class="pill"><img src="art/svc_prime.webp" alt="" width="64" height="64" loading="lazy" decoding="async">Prime Video</span>
+                <span class="pill"><img src="art/svc_max.webp" alt="" width="64" height="64" loading="lazy" decoding="async">HBO Max</span>
+                <span class="pill"><img src="art/svc_appletv.webp" alt="" width="64" height="64" loading="lazy" decoding="async">Apple TV</span>
+                <span class="pill is-off"><img src="art/svc_hulu.webp" alt="" width="64" height="64" loading="lazy" decoding="async">Hulu</span>
+                <span class="pill"><span class="pill-icon is-ui"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg></span>Movies folder</span>
+              </div>
+              <p class="ui-note">Hide one, or show only one, from the sidebar of any collection.</p>
+            </div>
+          </div>
+          <p class="row-label"><svg class="i" aria-hidden="true"><use href="#i-flame"/></svg><b>Popular</b><span>on your services and in your folders</span></p>
+          <ul class="strip" role="img" aria-label="A row of posters, each marked with the service or folder it comes from: Dune: Part Two, Severance, Spider-Man: Across the Spider-Verse, The Bear, Oppenheimer, Shōgun and Poor Things.">
+            <li class="card"><span class="card-art"><img src="art/dune2.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_max.webp" alt="" width="64" height="64" loading="lazy" decoding="async"><span class="badge badge-folder"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg></span></span></span><b>Dune: Part Two</b><span class="card-meta"><span>2024</span><span>★ 8.1</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/severance.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_appletv.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>Severance</b><span class="card-meta"><span>2022</span><span>★ 8.4</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/spiderverse.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_netflix.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>Spider-Man: Across the Spider-Verse</b><span class="card-meta"><span>2023</span><span>★ 8.3</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/bear.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_hulu.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>The Bear</b><span class="card-meta"><span>2022</span><span>★ 8.2</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/oppenheimer.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_prime.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>Oppenheimer</b><span class="card-meta"><span>2023</span><span>★ 8.0</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/shogun.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_disney.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>Shōgun</b><span class="card-meta"><span>2024</span><span>★ 8.4</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/poorthings.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_disney.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>Poor Things</b><span class="card-meta"><span>2023</span><span>★ 7.6</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/lastofus.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_max.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>The Last of Us</b><span class="card-meta"><span>2023</span><span>★ 8.4</span></span></li>
           </ul>
-        </div>
-        <div class="shots">
-          <figure>
-            <picture>
-              <source srcset="screenshots/home-dark.webp" media="(prefers-color-scheme: dark)">
-              <img src="screenshots/home-light.webp" alt="MyTaste home page: a poster grid of movies and series with a sidebar of collections and sources" width="1440" height="900" loading="lazy" decoding="async">
-            </picture>
-            <figcaption>The home page: everything your services carry, mixed with your own folders, in one order.</figcaption>
-          </figure>
-          <figure>
-            <picture>
-              <source srcset="screenshots/details-dark.webp" media="(prefers-color-scheme: dark)">
-              <img src="screenshots/details-light.webp" alt="A movie's details: backdrop, description, cast, and Watch buttons" width="1440" height="900" loading="lazy" decoding="async">
-            </picture>
-            <figcaption>Title details with the trailer, cast, and a Watch button for each service.</figcaption>
-          </figure>
-          <figure>
-            <picture>
-              <source srcset="screenshots/library-dark.webp" media="(prefers-color-scheme: dark)">
-              <img src="screenshots/library-light.webp" alt="Titles from a local media folder in MyTaste" width="1440" height="900" loading="lazy" decoding="async">
-            </picture>
-            <figcaption>Local files matched on TMDB, ready to play in the built-in player.</figcaption>
-          </figure>
-          <figure>
-            <picture>
-              <source srcset="screenshots/games-dark.webp" media="(prefers-color-scheme: dark)">
-              <img src="screenshots/games-light.webp" alt="The games view with Game Pass titles" width="1440" height="900" loading="lazy" decoding="async">
-            </picture>
-            <figcaption>Game Pass and Steam games next to the films.</figcaption>
-          </figure>
-        </div>
-      </section>
+        </section>
 
-      <section class="page" id="share-collections" aria-labelledby="share-collections-title">
-        <div class="page-text">
-          <h2 id="share-collections-title" tabindex="-1">Share Collections</h2>
-          <p class="lead">Collections are how you say what you like.</p>
-          <ul>
-            <li>Smart collections such as Popular, Latest, and every genre come built in.</li>
-            <li>Make your own lists and save movies, series, and games to them with one tap.</li>
-            <li>Next: export a collection as a <code>.taste</code> file to hand to a friend or an
-              agent, and add the collections other people share with you.</li>
+        <section class="sec" id="watch-files" data-index="Your files">
+          <div class="sec-top is-flipped">
+            <div class="sec-head">
+              <p class="kicker"><span class="num">02</span>Your files</p>
+              <h3>Your own files join the same wall</h3>
+              <p>Connect a USB drive, a NAS share, or the folders Plex already uses. MyTaste reads
+                the file names, matches each title on TMDB, and gives it the same poster, trailer,
+                and cast as everything else. Files are never moved or changed.</p>
+            </div>
+            <div class="ui ui-flush" role="img" aria-label="A local library called Media with two folders. File names such as Dune.Part.Two.2024.2160p.mkv are matched to their titles.">
+              <div class="ui-row ui-pad"><span class="ui-name"><span class="pill-icon is-ui"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg></span><b>Media</b></span><span class="ui-muted">local library · 2 folders</span></div>
+              <ul class="files">
+                <li class="files-dir">/media/Movies</li>
+                <li><code>Dune.Part.Two.2024.2160p.mkv</code><span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Dune: Part Two</span></li>
+                <li><code>Interstellar (2014)/</code><span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Interstellar</span></li>
+                <li><code>Nolan/2010 - Inception/</code><span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Inception</span></li>
+                <li class="files-dir">/media/TV Shows</li>
+                <li><code>Severance/S02/Severance.S02E01.mkv</code><span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Severance · S2 E1</span></li>
+                <li><code>Andor/Season 1/</code><span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Andor</span></li>
+              </ul>
+            </div>
+          </div>
+          <p class="row-label"><span class="pill-icon is-ui"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg></span><b>From your folders</b><span>a film you own that is also streaming shows once, with both badges</span></p>
+          <ul class="strip" role="img" aria-label="Posters of titles found in your folders: Dune: Part Two, Interstellar, Inception, Severance, Andor, The Prestige and Alien.">
+            <li class="card"><span class="card-art"><img src="art/dune2.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_max.webp" alt="" width="64" height="64" loading="lazy" decoding="async"><span class="badge badge-folder"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg></span></span></span><b>Dune: Part Two</b><span class="card-meta"><span>2024</span><span>★ 8.1</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/interstellar.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge badge-folder"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg></span></span></span><b>Interstellar</b><span class="card-meta"><span>2014</span><span>★ 8.5</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/inception.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge badge-folder"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg></span></span></span><b>Inception</b><span class="card-meta"><span>2010</span><span>★ 8.4</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/severance.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_appletv.webp" alt="" width="64" height="64" loading="lazy" decoding="async"><span class="badge badge-folder"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg></span></span></span><b>Severance</b><span class="card-meta"><span>2022</span><span>★ 8.4</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/andor.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_disney.webp" alt="" width="64" height="64" loading="lazy" decoding="async"><span class="badge badge-folder"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg></span></span></span><b>Andor</b><span class="card-meta"><span>2022</span><span>★ 8.3</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/prestige.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge badge-folder"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg></span></span></span><b>The Prestige</b><span class="card-meta"><span>2006</span><span>★ 8.2</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/alien.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge badge-folder"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg></span></span></span><b>Alien</b><span class="card-meta"><span>1979</span><span>★ 8.2</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/matrix.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge badge-folder"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg></span></span></span><b>The Matrix</b><span class="card-meta"><span>1999</span><span>★ 8.3</span></span></li>
           </ul>
-        </div>
-        <div class="shots">
-          <figure>
-            <picture>
-              <source srcset="screenshots/collections-dark.webp" media="(prefers-color-scheme: dark)">
-              <img src="screenshots/collections-light.webp" alt="A user collection with movies, series, and a game" width="1440" height="900" loading="lazy" decoding="async">
-            </picture>
-            <figcaption>Your own collections mix movies, series, and games.</figcaption>
-          </figure>
-          <figure>
-            <picture>
-              <source srcset="screenshots/save-dark.webp" media="(prefers-color-scheme: dark)">
-              <img src="screenshots/save-light.webp" alt="The save popover listing collections on a poster" width="1440" height="900" loading="lazy" decoding="async">
-            </picture>
-            <figcaption>Save any title to a collection from its poster.</figcaption>
-          </figure>
-          <figure>
-            <picture>
-              <source srcset="screenshots/home-dark.webp" media="(prefers-color-scheme: dark)">
-              <img src="screenshots/home-light.webp" alt="MyTaste home page: a poster grid of movies and series with a sidebar of collections and sources" width="1440" height="900" loading="lazy" decoding="async">
-            </picture>
-            <figcaption>The home page: everything your services carry, mixed with your own folders, in one order.</figcaption>
-          </figure>
-        </div>
-      </section>
+        </section>
 
-      <section class="page" id="taste-format" aria-labelledby="taste-format-title">
-        <div class="page-text">
-          <h2 id="taste-format-title" tabindex="-1">.taste format</h2>
-          <p class="lead">One file for a vibe.</p>
-          <p>A <code>.taste</code> file holds collections of mixed media (movies, series, music,
-            articles, games) that share a mood, with metadata, availability, tags, and optional
-            posters and screenshots. It is an open ZIP-based format that people and agents can both
-            read.</p>
-          <p><a class="button" href="https://github.com/RUverse/taste" rel="noopener">Read the spec</a></p>
-        </div>
-        <div class="shots">
-          <figure>
-            <picture>
-              <source srcset="screenshots/collections-dark.webp" media="(prefers-color-scheme: dark)">
-              <img src="screenshots/collections-light.webp" alt="A user collection with movies, series, and a game" width="1440" height="900" loading="lazy" decoding="async">
-            </picture>
-            <figcaption>Your own collections mix movies, series, and games.</figcaption>
-          </figure>
-          <figure>
-            <picture>
-              <source srcset="screenshots/save-dark.webp" media="(prefers-color-scheme: dark)">
-              <img src="screenshots/save-light.webp" alt="The save popover listing collections on a poster" width="1440" height="900" loading="lazy" decoding="async">
-            </picture>
-            <figcaption>Save any title to a collection from its poster.</figcaption>
-          </figure>
-          <figure>
-            <picture>
-              <source srcset="screenshots/games-dark.webp" media="(prefers-color-scheme: dark)">
-              <img src="screenshots/games-light.webp" alt="The games view with Game Pass titles" width="1440" height="900" loading="lazy" decoding="async">
-            </picture>
-            <figcaption>Game Pass and Steam games next to the films.</figcaption>
-          </figure>
-        </div>
-      </section>
+        <section class="sec" id="watch-player" data-index="The player">
+          <div class="sec-top">
+            <div class="sec-head">
+              <p class="kicker"><span class="num">03</span>The player</p>
+              <h3>Press play, right in the browser</h3>
+              <p>Local movies and episodes open in a built-in player. It sends the original file
+                when your browser can play it and streams through ffmpeg only when it can’t, and
+                it remembers where you stopped.</p>
+            </div>
+          </div>
+          <div class="player" role="img" aria-label="The built-in player showing Dune: Part Two an hour and twelve minutes in, with the subtitles menu open on English.">
+            <img class="player-bg" src="art/bd_dune2.webp" alt="" width="1280" height="720" loading="lazy" decoding="async">
+            <div class="player-top"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg><span><b>Dune: Part Two</b><small>2024 · 2h 47m · from Media</small></span></div>
+            <div class="player-menu">
+              <small>Subtitles</small>
+              <span>Off</span>
+              <span class="is-on">English<svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span>
+              <span>Persian</span>
+              <span>French</span>
+            </div>
+            <div class="player-bottom">
+              <div class="player-bar"><span></span></div>
+              <div class="player-times"><span>1:12:40</span><span>2:46:36</span></div>
+              <div class="player-controls">
+                <span class="player-buttons"><svg class="i is-fill" aria-hidden="true"><use href="#i-back"/></svg><svg class="i is-fill" aria-hidden="true"><use href="#i-pause"/></svg><svg class="i is-fill" aria-hidden="true"><use href="#i-fwd"/></svg><svg class="i" aria-hidden="true"><use href="#i-volume"/></svg></span>
+                <span class="player-options"><span class="pill pill-glass"><svg class="i" aria-hidden="true"><use href="#i-captions"/></svg>English</span><span class="pill pill-glass"><svg class="i" aria-hidden="true"><use href="#i-audio"/></svg>5.1</span><span class="pill pill-glass"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg>1080p</span><svg class="i" aria-hidden="true"><use href="#i-fullscreen"/></svg></span>
+              </div>
+            </div>
+          </div>
+          <div class="trio">
+            <div><h4>Direct play first</h4><p>The original file when the browser can play it; a stream through ffmpeg only when it can’t.</p></div>
+            <div><h4>Subtitles and audio</h4><p>Subtitle files next to the video, embedded tracks, and every audio language, remembered per device.</p></div>
+            <div><h4>Resume and Up next</h4><p>Continue watching picks up where you stopped, and the next episode counts down at the end.</p></div>
+          </div>
+        </section>
 
-      <section class="page" id="login" aria-labelledby="login-title">
-        <div class="page-text">
-          <h2 id="login-title" tabindex="-1">Login</h2>
-          <p class="lead">One interface to all entertainment: your streaming services, local movies,
-            games, and articles.</p>
-          <p>Hosted accounts are opening gradually. Join the waitlist and we'll email you when there's
-            room for you. Until then, you can run MyTaste on your own machine.</p>
-          <p class="actions">
-            <button class="button button-solid" type="button" data-open-waitlist hidden>Join the waitlist</button>
-            <a class="button" href="#self-host" data-page="self-host">Self-host it</a>
-          </p>
-          <noscript><p>Turn on JavaScript to join the waitlist.</p></noscript>
-        </div>
-        <div class="shots">
-          <figure>
-            <picture>
-              <source srcset="screenshots/home-dark.webp" media="(prefers-color-scheme: dark)">
-              <img src="screenshots/home-light.webp" alt="MyTaste home page: a poster grid of movies and series with a sidebar of collections and sources" width="1440" height="900" loading="lazy" decoding="async">
-            </picture>
-            <figcaption>The home page: everything your services carry, mixed with your own folders, in one order.</figcaption>
-          </figure>
-          <figure>
-            <picture>
-              <source srcset="screenshots/details-dark.webp" media="(prefers-color-scheme: dark)">
-              <img src="screenshots/details-light.webp" alt="A movie's details: backdrop, description, cast, and Watch buttons" width="1440" height="900" loading="lazy" decoding="async">
-            </picture>
-            <figcaption>Title details with the trailer, cast, and a Watch button for each service.</figcaption>
-          </figure>
-          <figure>
-            <picture>
-              <source srcset="screenshots/games-dark.webp" media="(prefers-color-scheme: dark)">
-              <img src="screenshots/games-light.webp" alt="The games view with Game Pass titles" width="1440" height="900" loading="lazy" decoding="async">
-            </picture>
-            <figcaption>Game Pass and Steam games next to the films.</figcaption>
-          </figure>
-        </div>
-      </section>
+        <section class="sec" id="watch-find" data-index="Sort, filter, group">
+          <div class="sec-top">
+            <div class="sec-head">
+              <p class="kicker"><span class="num">04</span>Sort, filter, group</p>
+              <h3>Find it your way</h3>
+              <p>Sort by popularity, release date, rating, or title. Filter by year, rating, genre,
+                actor, or director, and for your own files by resolution or audio. Group any
+                collection into rows by director, genre, or decade.</p>
+            </div>
+            <div class="ui ui-controls" role="img" aria-label="Sidebar controls: sorted by rating; filtered to titles rated 7 and up from 2010 to 2024 in Science Fiction and Thriller; grouped by director.">
+              <p class="ui-label"><svg class="i" aria-hidden="true"><use href="#i-sort"/></svg>Sort</p>
+              <span class="select">Rating<svg class="i" aria-hidden="true"><use href="#i-down"/></svg></span>
+              <p class="ui-label"><svg class="i" aria-hidden="true"><use href="#i-filter"/></svg>Filter</p>
+              <div class="pills">
+                <span class="pill pill-sm">Rated 7+<svg class="i" aria-hidden="true"><use href="#i-x"/></svg></span>
+                <span class="pill pill-sm">2010 – 2024<svg class="i" aria-hidden="true"><use href="#i-x"/></svg></span>
+                <span class="pill pill-sm">Science Fiction<svg class="i" aria-hidden="true"><use href="#i-x"/></svg></span>
+                <span class="pill pill-sm">Thriller<svg class="i" aria-hidden="true"><use href="#i-x"/></svg></span>
+              </div>
+              <p class="ui-label"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg>Grouping</p>
+              <span class="select">Director<svg class="i" aria-hidden="true"><use href="#i-down"/></svg></span>
+            </div>
+          </div>
+          <p class="row-label"><b>Denis Villeneuve</b><span>6 titles</span></p>
+          <ul class="strip" role="img" aria-label="Denis Villeneuve's row: Dune: Part Two, Dune, Arrival, Blade Runner 2049, Sicario and Prisoners.">
+            <li class="card"><span class="card-art"><img src="art/dune2.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_max.webp" alt="" width="64" height="64" loading="lazy" decoding="async"><span class="badge badge-folder"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg></span></span></span><b>Dune: Part Two</b><span class="card-meta"><span>2024</span><span>★ 8.1</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/dune1.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_max.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>Dune</b><span class="card-meta"><span>2021</span><span>★ 7.8</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/arrival.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_netflix.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>Arrival</b><span class="card-meta"><span>2016</span><span>★ 7.6</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/br2049.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge badge-folder"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg></span></span></span><b>Blade Runner 2049</b><span class="card-meta"><span>2017</span><span>★ 7.6</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/sicario.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_prime.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>Sicario</b><span class="card-meta"><span>2015</span><span>★ 7.4</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/prisoners.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_netflix.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>Prisoners</b><span class="card-meta"><span>2013</span><span>★ 8.1</span></span></li>
+          </ul>
+          <p class="row-label row-label-next"><b>Christopher Nolan</b><span>7 titles</span></p>
+          <ul class="strip" role="img" aria-label="Christopher Nolan's row: Interstellar, Inception, The Dark Knight, Oppenheimer, Tenet, Dunkirk and The Prestige.">
+            <li class="card"><span class="card-art"><img src="art/interstellar.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge badge-folder"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg></span></span></span><b>Interstellar</b><span class="card-meta"><span>2014</span><span>★ 8.5</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/inception.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge badge-folder"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg></span></span></span><b>Inception</b><span class="card-meta"><span>2010</span><span>★ 8.4</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/darkknight.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_max.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>The Dark Knight</b><span class="card-meta"><span>2008</span><span>★ 8.5</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/oppenheimer.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_prime.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>Oppenheimer</b><span class="card-meta"><span>2023</span><span>★ 8.0</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/tenet.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_max.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>Tenet</b><span class="card-meta"><span>2020</span><span>★ 7.2</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/dunkirk.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_netflix.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>Dunkirk</b><span class="card-meta"><span>2017</span><span>★ 7.5</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/prestige.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge badge-folder"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg></span></span></span><b>The Prestige</b><span class="card-meta"><span>2006</span><span>★ 8.2</span></span></li>
+          </ul>
+        </section>
 
-      <section class="page" id="self-host" aria-labelledby="self-host-title">
-        <div class="page-text">
-          <h2 id="self-host-title" tabindex="-1">Self-host</h2>
-          <p class="lead">MyTaste is free and open source. It runs on anything with Python 3.11,
-            a Raspberry Pi included.</p>
-          <pre><code>git clone https://github.com/RUverse/my-taste
-cd my-taste
-uv sync
-export MYTASTE_TMDB_TOKEN=your-token
-uv run mytaste serve</code></pre>
-          <p>You need a free <a href="https://www.themoviedb.org/settings/api" rel="noopener">TMDB
-            API token</a>. Prefer containers? The repository has a Docker Compose example.</p>
-          <p><a class="button" href="https://github.com/RUverse/my-taste#quick-start" rel="noopener">Setup guide</a></p>
-        </div>
-        <div class="shots">
-          <figure>
-            <picture>
-              <source srcset="screenshots/home-dark.webp" media="(prefers-color-scheme: dark)">
-              <img src="screenshots/home-light.webp" alt="MyTaste home page: a poster grid of movies and series with a sidebar of collections and sources" width="1440" height="900" loading="lazy" decoding="async">
-            </picture>
-            <figcaption>The home page: everything your services carry, mixed with your own folders, in one order.</figcaption>
-          </figure>
-          <figure>
-            <picture>
-              <source srcset="screenshots/library-dark.webp" media="(prefers-color-scheme: dark)">
-              <img src="screenshots/library-light.webp" alt="Titles from a local media folder in MyTaste" width="1440" height="900" loading="lazy" decoding="async">
-            </picture>
-            <figcaption>Local files matched on TMDB, ready to play in the built-in player.</figcaption>
-          </figure>
-          <figure>
-            <picture>
-              <source srcset="screenshots/details-dark.webp" media="(prefers-color-scheme: dark)">
-              <img src="screenshots/details-light.webp" alt="A movie's details: backdrop, description, cast, and Watch buttons" width="1440" height="900" loading="lazy" decoding="async">
-            </picture>
-            <figcaption>Title details with the trailer, cast, and a Watch button for each service.</figcaption>
-          </figure>
-        </div>
-      </section>
+        <section class="sec" id="watch-profiles" data-index="Everyone at home">
+          <div class="sec-top">
+            <div class="sec-head">
+              <p class="kicker"><span class="num">05</span>Everyone at home</p>
+              <h3>A profile for everyone at home</h3>
+              <p>Each person gets their own services, collections, and Continue watching. A Who’s
+                watching? screen switches profiles like a TV, with a PIN where you want one.</p>
+            </div>
+            <div class="who" role="img" aria-label="The Who's watching? screen with four profiles: Alex, Mina (with a PIN), Leo and Guest.">
+              <p>Who’s watching?</p>
+              <ul>
+                <li><span class="avatar" style="--c1: #baa3fe; --c2: #9a71f5">A</span>Alex</li>
+                <li><span class="avatar" style="--c1: #fc928a; --c2: #ed5350">M<em>PIN</em></span>Mina</li>
+                <li><span class="avatar" style="--c1: #6fe0d2; --c2: #22a99b">L</span>Leo</li>
+                <li><span class="avatar" style="--c1: #8a8a8a; --c2: #5c5c5c">G</span>Guest</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="sec" id="watch-together" data-index="All together">
+          <div class="together">
+            <div class="sec-head">
+              <p class="kicker"><span class="num">06</span>All together</p>
+              <h3>A film can sit next to a game and an album</h3>
+              <p>Nothing in MyTaste lives in its own app. Save anything from this page into a taste
+                collection with the rest of your library. It teaches MyTaste what you like, and you
+                can hand it to your AI agents or a friend.</p>
+              <p><a class="button" href="#taste-collections" data-page="taste-collections">Taste collections<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+            </div>
+            <div class="together-list" role="img" aria-label="One collection, Sunday night sci-fi, holding a film (Arrival), a series (Severance), a game (Outer Wilds) and an album (TRON: Legacy).">
+              <p class="row-label"><svg class="i" aria-hidden="true"><use href="#i-rocket"/></svg><b>Sunday night sci-fi</b><span>one collection</span><span class="pill pill-sm"><span class="pill-icon is-accent"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span>.taste</span></p>
+              <ul class="strip is-mixed is-small">
+                <li class="card"><span class="card-art"><img src="art/arrival.webp" alt="" width="300" height="450" loading="lazy" decoding="async"></span><b>Arrival</b><span class="card-meta"><span>Film</span><span>★ 7.6</span></span></li>
+                <li class="card"><span class="card-art"><img src="art/severance.webp" alt="" width="300" height="450" loading="lazy" decoding="async"></span><b>Severance</b><span class="card-meta"><span>Series</span><span>★ 8.4</span></span></li>
+                <li class="card"><span class="card-art"><img src="art/g_outerwilds.webp" alt="" width="300" height="450" loading="lazy" decoding="async"></span><b>Outer Wilds</b><span class="card-meta"><span>Game</span></span></li>
+                <li class="card is-sq"><span class="card-art"><img src="art/a_tronlegacy.webp" alt="" width="320" height="320" loading="lazy" decoding="async"></span><b>TRON: Legacy</b><span class="card-meta"><span>Album</span></span></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <footer class="page-foot">
+          <div class="foot-main">
+            <p class="foot-next"><span>Next</span><a href="#play" data-page="play">Play: your Steam library and Game Pass<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+            <p class="foot-actions"><a class="button button-solid" href="#self-host" data-page="self-host">Self-host it</a><a class="button" href="#sign-in" data-page="sign-in">Join the waitlist</a></p>
+          </div>
+          <div class="foot-small">
+            <p>Posters and metadata from TMDB. Streaming availability by JustWatch. MyTaste is not endorsed or certified by TMDB.</p>
+            <p>MIT licensed · <a href="https://github.com/RUverse/my-taste" rel="noopener">github.com/RUverse/my-taste</a></p>
+          </div>
+        </footer>
+      </article>
+
+      <!-- ================================ Play ================================ -->
+      <article class="page" id="play" aria-labelledby="play-title">
+        <header class="page-hero">
+          <div class="page-heading">
+            <p class="eyebrow">Play · Games</p>
+            <h2 id="play-title" tabindex="-1">Your Steam library and Game Pass, next to the films.</h2>
+            <p class="lead">MyTaste lists the games you can play right now, from the stores you
+              already use, and files them with everything else you like.</p>
+            <p class="legend">
+              <span class="legend-badges" aria-hidden="true"><span class="badge"><svg class="i is-fill" aria-hidden="true"><use href="#i-gamepass"/></svg></span><span class="badge"><svg class="i is-fill" aria-hidden="true"><use href="#i-steam"/></svg></span></span>
+              The logos on a cover show where you can play it.
+            </p>
+          </div>
+          <div class="hang" aria-hidden="true">
+            <div class="hang-col" style="--sl: 16px; --sr: 3px; --h: 43rem; --off: -1.9rem"><img src="art/g_hades.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><img src="art/g_eldenring.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><img src="art/g_hollowknight.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><img src="art/g_celeste.webp" alt="" width="300" height="450" loading="lazy" decoding="async"></div>
+            <div class="hang-col" style="--sl: 4px; --sr: 22px; --h: 49rem; --off: 0rem"><img src="art/g_bg3.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><img src="art/g_forza5.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><img src="art/g_outerwilds.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><img src="art/g_cyberpunk.webp" alt="" width="300" height="450" loading="lazy" decoding="async"></div>
+            <div class="hang-col" style="--sl: 20px; --sr: 8px; --h: 38rem; --off: -4.4rem"><img src="art/g_halo.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><img src="art/g_stardew.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><img src="art/g_witcher3.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><img src="art/g_disco.webp" alt="" width="300" height="450" loading="lazy" decoding="async"></div>
+          </div>
+        </header>
+
+        <section class="sec" id="play-card" data-index="One card per game">
+          <div class="sec-top">
+            <div class="sec-head">
+              <p class="kicker"><span class="num">01</span>One card per game</p>
+              <h3>One game, one card, both stores</h3>
+              <p>A game sold on Steam and in the Microsoft Store appears once. Its cover shows the
+                Game Pass logo when your plan includes it and the Steam logo when you own it, with
+                the hours you’ve played.</p>
+            </div>
+            <div class="ui ui-game" role="img" aria-label="Hades, 2020, by Supergiant Games: in your Steam library with 42 hours played, and included in Game Pass Ultimate.">
+              <img src="art/g_hades.webp" alt="" width="300" height="450" loading="lazy" decoding="async">
+              <div>
+                <b class="ui-title">Hades</b>
+                <span class="ui-muted">2020 · Supergiant Games</span>
+                <div class="pills">
+                  <span class="pill is-on"><svg class="i is-fill" aria-hidden="true"><use href="#i-steam"/></svg>Open in Steam</span>
+                  <span class="pill"><svg class="i is-fill" aria-hidden="true"><use href="#i-gamepass"/></svg>Xbox</span>
+                </div>
+                <p class="fact"><svg class="i is-fill" aria-hidden="true"><use href="#i-steam"/></svg>In your Steam library · 42 h played</p>
+                <p class="fact"><svg class="i is-fill" aria-hidden="true"><use href="#i-gamepass"/></svg>Included in Game Pass Ultimate</p>
+              </div>
+            </div>
+          </div>
+          <p class="row-label"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg><b>My games</b><span>your Game Pass plan and your Steam library</span></p>
+          <ul class="strip" role="img" aria-label="A row of game covers marked with the Game Pass and Steam logos: Hades, ELDEN RING, Forza Horizon 5, Baldur's Gate 3, Hollow Knight, Halo Infinite and Stardew Valley.">
+            <li class="card"><span class="card-art"><img src="art/g_hades.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge"><svg class="i is-fill" aria-hidden="true"><use href="#i-gamepass"/></svg></span><span class="badge"><svg class="i is-fill" aria-hidden="true"><use href="#i-steam"/></svg></span></span></span><b>Hades</b><span class="card-meta"><span>2020 · 42 h</span><span>98%</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/g_eldenring.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge"><svg class="i is-fill" aria-hidden="true"><use href="#i-steam"/></svg></span></span></span><b>ELDEN RING</b><span class="card-meta"><span>2022 · 118 h</span><span>93%</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/g_forza5.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge"><svg class="i is-fill" aria-hidden="true"><use href="#i-gamepass"/></svg></span></span></span><b>Forza Horizon 5</b><span class="card-meta"><span>2021</span><span>88%</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/g_bg3.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge"><svg class="i is-fill" aria-hidden="true"><use href="#i-steam"/></svg></span></span></span><b>Baldur's Gate 3</b><span class="card-meta"><span>2023 · 76 h</span><span>96%</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/g_hollowknight.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge"><svg class="i is-fill" aria-hidden="true"><use href="#i-gamepass"/></svg></span><span class="badge"><svg class="i is-fill" aria-hidden="true"><use href="#i-steam"/></svg></span></span></span><b>Hollow Knight</b><span class="card-meta"><span>2017 · 31 h</span><span>97%</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/g_halo.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge"><svg class="i is-fill" aria-hidden="true"><use href="#i-gamepass"/></svg></span></span></span><b>Halo Infinite</b><span class="card-meta"><span>2021</span><span>72%</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/g_stardew.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge"><svg class="i is-fill" aria-hidden="true"><use href="#i-steam"/></svg></span></span></span><b>Stardew Valley</b><span class="card-meta"><span>2016</span><span>98%</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/g_psychonauts2.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge"><svg class="i is-fill" aria-hidden="true"><use href="#i-gamepass"/></svg></span></span></span><b>Psychonauts 2</b><span class="card-meta"><span>2021</span><span>96%</span></span></li>
+          </ul>
+        </section>
+
+        <section class="sec" id="play-mix" data-index="In the mix">
+          <div class="sec-top">
+            <div class="sec-head">
+              <p class="kicker"><span class="num">02</span>In the mix</p>
+              <h3>Games in the same collections as films</h3>
+              <p>In All, Popular, Latest, and the genre collections hold the games you can play
+                beside movies and series. Sort by release date or rating and each game sits
+                exactly where it ranks.</p>
+            </div>
+            <div class="ui" role="img" aria-label="The media tabs All, Movies, Series, Games and Music, with All selected.">
+              <span class="seg"><span class="is-on">All</span><span>Movies</span><span>Series</span><span>Games</span><span>Music</span></span>
+              <p class="ui-note">All mixes the games you can play into every smart collection. By popularity, every fourth card is a game.</p>
+            </div>
+          </div>
+          <p class="row-label"><svg class="i" aria-hidden="true"><use href="#i-flame"/></svg><b>Popular</b><span>in All</span></p>
+          <ul class="strip" role="img" aria-label="Popular in All: Dune: Part Two, Severance, Spider-Man: Across the Spider-Verse, then the game ELDEN RING, then The Bear, Oppenheimer and Shōgun.">
+            <li class="card"><span class="card-art"><img src="art/dune2.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_max.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>Dune: Part Two</b><span class="card-meta"><span>2024</span><span>★ 8.1</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/severance.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_appletv.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>Severance</b><span class="card-meta"><span>2022</span><span>★ 8.4</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/spiderverse.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_netflix.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>Spider-Man: Across the Spider-Verse</b><span class="card-meta"><span>2023</span><span>★ 8.3</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/g_eldenring.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge"><svg class="i is-fill" aria-hidden="true"><use href="#i-steam"/></svg></span></span></span><b>ELDEN RING</b><span class="card-meta"><span>2022</span><span>93%</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/bear.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_hulu.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>The Bear</b><span class="card-meta"><span>2022</span><span>★ 8.2</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/oppenheimer.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_prime.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>Oppenheimer</b><span class="card-meta"><span>2023</span><span>★ 8.0</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/shogun.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_disney.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>Shōgun</b><span class="card-meta"><span>2024</span><span>★ 8.4</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/g_bg3.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge"><svg class="i is-fill" aria-hidden="true"><use href="#i-steam"/></svg></span></span></span><b>Baldur's Gate 3</b><span class="card-meta"><span>2023</span><span>96%</span></span></li>
+          </ul>
+        </section>
+
+        <section class="sec" id="play-store" data-index="The whole store">
+          <div class="sec-top">
+            <div class="sec-head">
+              <p class="kicker"><span class="num">03</span>The whole store</p>
+              <h3>Browse what’s worth playing</h3>
+              <p>Steam’s top sellers, most played, and top rated. Game Pass’s recently added and
+                leaving soon. Sign in through Steam for your library; Game Pass needs no login,
+                only your plan.</p>
+            </div>
+            <div class="ui" role="img" aria-label="Game collections: All games, My games, Recently played, Most played on Steam, Top sellers on Steam (selected), New and trending, and Leaving Game Pass soon.">
+              <div class="ui-row"><b>Game collections</b></div>
+              <div class="pills">
+                <span class="pill">All games</span>
+                <span class="pill"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>My games</span>
+                <span class="pill"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>Recently played</span>
+                <span class="pill">Most played on Steam</span>
+                <span class="pill is-on"><svg class="i" aria-hidden="true"><use href="#i-trophy"/></svg>Top sellers on Steam</span>
+                <span class="pill">New and trending</span>
+                <span class="pill">Leaving Game Pass soon</span>
+              </div>
+            </div>
+          </div>
+          <p class="row-label"><svg class="i" aria-hidden="true"><use href="#i-trophy"/></svg><b>Top sellers on Steam</b><span>Steam’s own ranking</span></p>
+          <ul class="strip" role="img" aria-label="Top sellers on Steam: Balatro, Cyberpunk 2077, Red Dead Redemption 2, Deep Rock Galactic, Persona 5 Royal, The Witcher 3: Wild Hunt and No Man's Sky.">
+            <li class="card"><span class="card-art"><img src="art/g_balatro.webp" alt="" width="300" height="450" loading="lazy" decoding="async"></span><b>Balatro</b><span class="card-meta"><span>2024</span><span>97%</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/g_cyberpunk.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge"><svg class="i is-fill" aria-hidden="true"><use href="#i-steam"/></svg></span></span></span><b>Cyberpunk 2077</b><span class="card-meta"><span>2020 · 54 h</span><span>85%</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/g_rdr2.webp" alt="" width="300" height="450" loading="lazy" decoding="async"></span><b>Red Dead Redemption 2</b><span class="card-meta"><span>2019</span><span>92%</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/g_deeprock.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge"><svg class="i is-fill" aria-hidden="true"><use href="#i-gamepass"/></svg></span></span></span><b>Deep Rock Galactic</b><span class="card-meta"><span>2020</span><span>97%</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/g_persona5.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge"><svg class="i is-fill" aria-hidden="true"><use href="#i-gamepass"/></svg></span></span></span><b>Persona 5 Royal</b><span class="card-meta"><span>2022</span><span>95%</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/g_witcher3.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge"><svg class="i is-fill" aria-hidden="true"><use href="#i-steam"/></svg></span></span></span><b>The Witcher 3: Wild Hunt</b><span class="card-meta"><span>2015 · 140 h</span><span>96%</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/g_nomanssky.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge"><svg class="i is-fill" aria-hidden="true"><use href="#i-gamepass"/></svg></span></span></span><b>No Man's Sky</b><span class="card-meta"><span>2016</span><span>82%</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/g_portal2.webp" alt="" width="300" height="450" loading="lazy" decoding="async"></span><b>Portal 2</b><span class="card-meta"><span>2011</span><span>98%</span></span></li>
+          </ul>
+        </section>
+
+        <section class="sec" id="play-together" data-index="All together">
+          <div class="together">
+            <div class="sec-head">
+              <p class="kicker"><span class="num">04</span>All together</p>
+              <h3>A game can sit next to a film and an album</h3>
+              <p>Nothing in MyTaste lives in its own app. Save anything from this page into a taste
+                collection with the rest of your library. It teaches MyTaste what you like, and you
+                can hand it to your AI agents or a friend.</p>
+              <p><a class="button" href="#taste-collections" data-page="taste-collections">Taste collections<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+            </div>
+            <div class="together-list" role="img" aria-label="One collection, Sunday night sci-fi, holding a game (Outer Wilds), a film (Arrival), a series (Severance) and an album (TRON: Legacy).">
+              <p class="row-label"><svg class="i" aria-hidden="true"><use href="#i-rocket"/></svg><b>Sunday night sci-fi</b><span>one collection</span><span class="pill pill-sm"><span class="pill-icon is-accent"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span>.taste</span></p>
+              <ul class="strip is-mixed is-small">
+                <li class="card"><span class="card-art"><img src="art/g_outerwilds.webp" alt="" width="300" height="450" loading="lazy" decoding="async"></span><b>Outer Wilds</b><span class="card-meta"><span>Game</span></span></li>
+                <li class="card"><span class="card-art"><img src="art/arrival.webp" alt="" width="300" height="450" loading="lazy" decoding="async"></span><b>Arrival</b><span class="card-meta"><span>Film</span><span>★ 7.6</span></span></li>
+                <li class="card"><span class="card-art"><img src="art/severance.webp" alt="" width="300" height="450" loading="lazy" decoding="async"></span><b>Severance</b><span class="card-meta"><span>Series</span><span>★ 8.4</span></span></li>
+                <li class="card is-sq"><span class="card-art"><img src="art/a_tronlegacy.webp" alt="" width="320" height="320" loading="lazy" decoding="async"></span><b>TRON: Legacy</b><span class="card-meta"><span>Album</span></span></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <footer class="page-foot">
+          <div class="foot-main">
+            <p class="foot-next"><span>Next</span><a href="#listen" data-page="listen">Listen: albums as a wall of covers<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+            <p class="foot-actions"><a class="button button-solid" href="#self-host" data-page="self-host">Self-host it</a><a class="button" href="#sign-in" data-page="sign-in">Join the waitlist</a></p>
+          </div>
+          <div class="foot-small">
+            <p>Game art and facts from Steam and the Microsoft Store. MyTaste is not affiliated with Valve or Microsoft.</p>
+            <p>MIT licensed · <a href="https://github.com/RUverse/my-taste" rel="noopener">github.com/RUverse/my-taste</a></p>
+          </div>
+        </footer>
+      </article>
+
+      <!-- ================================ Listen ================================ -->
+      <article class="page" id="listen" aria-labelledby="listen-title">
+        <header class="page-hero">
+          <div class="page-heading">
+            <p class="eyebrow">Listen · Music</p>
+            <h2 id="listen-title" tabindex="-1">Albums, the way a record shelf shows them.</h2>
+            <p class="lead">Charts, new releases, and genres from MusicBrainz and ListenBrainz as a
+              wall of covers. Press Play and the album opens where you already listen.</p>
+            <p class="pills hero-pills"><span class="pill">Spotify</span><span class="pill">Apple Music</span><span class="pill">Bandcamp</span><span class="pill">Deezer</span></p>
+          </div>
+          <div class="hang" aria-hidden="true">
+            <div class="hang-col" style="--sl: 16px; --sr: 3px; --h: 43rem; --off: -1.9rem"><img src="art/a_ram.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_okcomputer.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_tpab.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_rumours.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_blonde.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_mezzanine.webp" alt="" width="320" height="320" loading="lazy" decoding="async"></div>
+            <div class="hang-col" style="--sl: 4px; --sr: 22px; --h: 49rem; --off: 0rem"><img src="art/a_currents.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_darkside.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_homogenic.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_igor.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_kindofblue.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_dummy.webp" alt="" width="320" height="320" loading="lazy" decoding="async"></div>
+            <div class="hang-col" style="--sl: 20px; --sr: 8px; --h: 38rem; --off: -4.4rem"><img src="art/a_brat.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_demondays.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_nevermind.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_lemonade.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_abbeyroad.webp" alt="" width="320" height="320" loading="lazy" decoding="async"></div>
+          </div>
+        </header>
+
+        <section class="sec" id="listen-wall" data-index="The wall">
+          <div class="sec-top">
+            <div class="sec-head">
+              <p class="kicker"><span class="num">01</span>The wall</p>
+              <h3>A wall of covers, edge to edge</h3>
+              <p>Switch between a grid, a wall with no gaps, and a sortable list. Popular follows
+                Apple Music’s chart in your country; Most listened and New releases come from
+                ListenBrainz.</p>
+            </div>
+            <div class="ui" role="img" aria-label="Appearance set to Wall. Music collections: Popular (selected), Most listened, New releases, Rock, Pop, Hip hop, Electronic and Jazz.">
+              <div class="ui-row"><b>Appearance</b><span class="seg seg-sm"><span>Grid</span><span class="is-on">Wall</span><span>List</span></span></div>
+              <div class="pills">
+                <span class="pill is-on"><svg class="i" aria-hidden="true"><use href="#i-flame"/></svg>Popular</span>
+                <span class="pill"><svg class="i" aria-hidden="true"><use href="#i-audio"/></svg>Most listened</span>
+                <span class="pill"><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg>New releases</span>
+                <span class="pill">Rock</span>
+                <span class="pill">Pop</span>
+                <span class="pill">Hip hop</span>
+                <span class="pill">Electronic</span>
+                <span class="pill">Jazz</span>
+              </div>
+            </div>
+          </div>
+          <div class="wall" role="img" aria-label="Two rows of album covers with no gaps between them.">
+            <img src="art/a_ram.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_tpab.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_okcomputer.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_blonde.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_currents.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_brat.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_darkside.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_igor.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_sos.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_afterhours.webp" alt="" width="320" height="320" loading="lazy" decoding="async">
+            <img src="art/a_rumours.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_demondays.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_homogenic.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_am.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_lonerism.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_nevermind.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_lemonade.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_melodrama.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_damn.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/a_hitmehard.webp" alt="" width="320" height="320" loading="lazy" decoding="async">
+          </div>
+          <p class="caption">Popular · Apple Music’s 100 most played albums in your country</p>
+        </section>
+
+        <section class="sec" id="listen-shelves" data-index="Shelves">
+          <div class="sec-top">
+            <div class="sec-head">
+              <p class="kicker"><span class="num">02</span>Shelves</p>
+              <h3>Shelves by artist, decade, or genre</h3>
+              <p>Group any music collection into rows. An artist’s shelf lines up their albums the
+                way they came out, so a discography reads left to right.</p>
+            </div>
+            <div class="ui" role="img" aria-label="Shelves grouped by Artist; the other choices are Decade, Genre and Type.">
+              <div class="ui-row"><b>Shelves</b></div>
+              <span class="seg"><span class="is-on">Artist</span><span>Decade</span><span>Genre</span><span>Type</span></span>
+            </div>
+          </div>
+          <p class="row-label"><b>Radiohead</b><span>5 albums</span></p>
+          <ul class="strip is-albums" role="img" aria-label="Radiohead's shelf in release order: The Bends, OK Computer, Kid A, In Rainbows and A Moon Shaped Pool.">
+            <li class="card is-sq"><span class="card-art"><img src="art/a_bends.webp" alt="" width="320" height="320" loading="lazy" decoding="async"></span><b>The Bends</b><span class="card-meta"><span>1994</span></span></li>
+            <li class="card is-sq"><span class="card-art"><img src="art/a_okcomputer.webp" alt="" width="320" height="320" loading="lazy" decoding="async"></span><b>OK Computer</b><span class="card-meta"><span>1997</span></span></li>
+            <li class="card is-sq"><span class="card-art"><img src="art/a_kida.webp" alt="" width="320" height="320" loading="lazy" decoding="async"></span><b>Kid A</b><span class="card-meta"><span>2000</span></span></li>
+            <li class="card is-sq"><span class="card-art"><img src="art/a_inrainbows.webp" alt="" width="320" height="320" loading="lazy" decoding="async"></span><b>In Rainbows</b><span class="card-meta"><span>2007</span></span></li>
+            <li class="card is-sq"><span class="card-art"><img src="art/a_amoon.webp" alt="" width="320" height="320" loading="lazy" decoding="async"></span><b>A Moon Shaped Pool</b><span class="card-meta"><span>2016</span></span></li>
+          </ul>
+          <p class="row-label row-label-next"><b>Daft Punk</b><span>4 albums</span></p>
+          <ul class="strip is-albums" role="img" aria-label="Daft Punk's shelf in release order: Homework, Discovery, TRON: Legacy and Random Access Memories.">
+            <li class="card is-sq"><span class="card-art"><img src="art/a_homework.webp" alt="" width="320" height="320" loading="lazy" decoding="async"></span><b>Homework</b><span class="card-meta"><span>1997</span></span></li>
+            <li class="card is-sq"><span class="card-art"><img src="art/a_discovery.webp" alt="" width="320" height="320" loading="lazy" decoding="async"></span><b>Discovery</b><span class="card-meta"><span>2001</span></span></li>
+            <li class="card is-sq"><span class="card-art"><img src="art/a_tronlegacy.webp" alt="" width="320" height="320" loading="lazy" decoding="async"></span><b>TRON: Legacy</b><span class="card-meta"><span>2010</span></span></li>
+            <li class="card is-sq"><span class="card-art"><img src="art/a_ram.webp" alt="" width="320" height="320" loading="lazy" decoding="async"></span><b>Random Access Memories</b><span class="card-meta"><span>2013</span></span></li>
+          </ul>
+        </section>
+
+        <section class="sec" id="listen-album" data-index="Album pages">
+          <div class="sec-top is-flipped">
+            <div class="sec-head">
+              <p class="kicker"><span class="num">03</span>Album pages</p>
+              <h3>Tracklist here, playback where you listen</h3>
+              <p>An album’s page shows its tracklist and label. Play opens Spotify’s player in
+                place when the album is there, and otherwise opens it on Apple Music, Bandcamp, or
+                Deezer.</p>
+            </div>
+            <div class="ui ui-flush ui-album" role="img" aria-label="The album page for Random Access Memories by Daft Punk, 2013, with a Play button for Spotify, links to Apple Music, Deezer and Bandcamp, and the first seven tracks.">
+              <div class="album-top">
+                <img src="art/a_ram.webp" alt="" width="320" height="320" loading="lazy" decoding="async">
+                <div>
+                  <b class="ui-title">Random Access Memories</b>
+                  <span class="ui-muted">Daft Punk · 2013 · Columbia</span>
+                  <p class="album-play"><span class="pill is-on"><svg class="i is-fill" aria-hidden="true"><use href="#i-play"/></svg>Play</span><span class="ui-muted">on Spotify, in place</span></p>
+                  <div class="pills"><span class="pill pill-sm">Apple Music</span><span class="pill pill-sm">Deezer</span><span class="pill pill-sm">Bandcamp</span></div>
+                </div>
+              </div>
+              <ol class="tracks">
+                <li><span>Give Life Back to Music</span><span>4:35</span></li>
+                <li><span>The Game of Love</span><span>5:22</span></li>
+                <li><span>Giorgio by Moroder</span><span>9:04</span></li>
+                <li><span>Within</span><span>3:48</span></li>
+                <li><span>Instant Crush</span><span>5:37</span></li>
+                <li><span>Lose Yourself to Dance</span><span>5:53</span></li>
+                <li><span>Touch</span><span>8:18</span></li>
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        <section class="sec" id="listen-link" data-index="Paste a link">
+          <div class="sec-top">
+            <div class="sec-head">
+              <p class="kicker"><span class="num">04</span>Paste a link</p>
+              <h3>Paste a link, get the album</h3>
+              <p>Paste a Spotify, Apple Music, Deezer, Bandcamp, or MusicBrainz album link into
+                search and MyTaste opens that album.</p>
+            </div>
+            <div class="ui ui-search" role="img" aria-label="A Spotify album link pasted into search finds Random Access Memories by Daft Punk.">
+              <span class="search"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><code>open.spotify.com/album/4m2880jivSbbyEGAKfITCa</code></span>
+              <div class="result"><img src="art/a_ram.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><span><b>Random Access Memories</b><small>Daft Punk · Album · 2013</small></span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="sec" id="listen-together" data-index="All together">
+          <div class="together">
+            <div class="sec-head">
+              <p class="kicker"><span class="num">05</span>All together</p>
+              <h3>An album can sit next to a film and a game</h3>
+              <p>Nothing in MyTaste lives in its own app. Save anything from this page into a taste
+                collection with the rest of your library. It teaches MyTaste what you like, and you
+                can hand it to your AI agents or a friend.</p>
+              <p><a class="button" href="#taste-collections" data-page="taste-collections">Taste collections<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+            </div>
+            <div class="together-list" role="img" aria-label="One collection, Sunday night sci-fi, holding an album (TRON: Legacy), a film (Arrival), a series (Severance) and a game (Outer Wilds).">
+              <p class="row-label"><svg class="i" aria-hidden="true"><use href="#i-rocket"/></svg><b>Sunday night sci-fi</b><span>one collection</span><span class="pill pill-sm"><span class="pill-icon is-accent"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span>.taste</span></p>
+              <ul class="strip is-mixed is-small">
+                <li class="card is-sq"><span class="card-art"><img src="art/a_tronlegacy.webp" alt="" width="320" height="320" loading="lazy" decoding="async"></span><b>TRON: Legacy</b><span class="card-meta"><span>Album</span></span></li>
+                <li class="card"><span class="card-art"><img src="art/arrival.webp" alt="" width="300" height="450" loading="lazy" decoding="async"></span><b>Arrival</b><span class="card-meta"><span>Film</span><span>★ 7.6</span></span></li>
+                <li class="card"><span class="card-art"><img src="art/severance.webp" alt="" width="300" height="450" loading="lazy" decoding="async"></span><b>Severance</b><span class="card-meta"><span>Series</span><span>★ 8.4</span></span></li>
+                <li class="card"><span class="card-art"><img src="art/g_outerwilds.webp" alt="" width="300" height="450" loading="lazy" decoding="async"></span><b>Outer Wilds</b><span class="card-meta"><span>Game</span></span></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <footer class="page-foot">
+          <div class="foot-main">
+            <p class="foot-next"><span>Next</span><a href="#taste-collections" data-page="taste-collections">Taste collections: one list for all of it<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+            <p class="foot-actions"><a class="button button-solid" href="#self-host" data-page="self-host">Self-host it</a><a class="button" href="#sign-in" data-page="sign-in">Join the waitlist</a></p>
+          </div>
+          <div class="foot-small">
+            <p>Album data from MusicBrainz, charts from ListenBrainz and Apple Music, covers from the Cover Art Archive. MyTaste is not affiliated with MetaBrainz, Apple, or Spotify.</p>
+            <p>MIT licensed · <a href="https://github.com/RUverse/my-taste" rel="noopener">github.com/RUverse/my-taste</a></p>
+          </div>
+        </footer>
+      </article>
+
+      <!-- ============================ Taste collections ============================ -->
+      <article class="page" id="taste-collections" aria-labelledby="taste-collections-title">
+        <header class="page-hero">
+          <div class="page-heading">
+            <p class="eyebrow">Taste collections</p>
+            <h2 id="taste-collections-title" tabindex="-1">Films, series, games and albums, in one collection.</h2>
+            <p class="lead">A taste collection doesn’t care what kind of thing is in it. Save
+              anything with one tap, then hand the list to your AI agents, or to a friend, as a
+              single .taste file.</p>
+            <p class="flow" role="img" aria-label="A collection called Sunday night sci-fi becomes a .taste file for your agents and your friends.">
+              <span class="pill is-on"><svg class="i" aria-hidden="true"><use href="#i-rocket"/></svg>Sunday night sci-fi</span>
+              <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg>
+              <span class="pill"><span class="pill-icon is-accent"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span>.taste</span>
+              <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg>
+              <span class="pill"><span class="pill-icon is-accent"><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg></span>Your agents</span>
+              <span class="pill"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>Friends</span>
+            </p>
+          </div>
+          <div class="hang" aria-hidden="true">
+            <div class="hang-col" style="--sl: 16px; --sr: 3px; --h: 43rem; --off: -1.9rem"><img src="art/arrival.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><img src="art/a_interstellarost.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/g_outerwilds.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><img src="art/her.webp" alt="" width="300" height="450" loading="lazy" decoding="async"></div>
+            <div class="hang-col" style="--sl: 4px; --sr: 22px; --h: 49rem; --off: 0rem"><img src="art/severance.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><img src="art/g_masseffect.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><img src="art/a_tronlegacy.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/exmachina.webp" alt="" width="300" height="450" loading="lazy" decoding="async"></div>
+            <div class="hang-col" style="--sl: 20px; --sr: 8px; --h: 38rem; --off: -4.4rem"><img src="art/a_kida.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/br2049.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><img src="art/g_alieniso.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><img src="art/a_saw.webp" alt="" width="320" height="320" loading="lazy" decoding="async"></div>
+          </div>
+        </header>
+
+        <section class="sec" id="taste-mixed" data-index="Mixed media">
+          <div class="sec-top">
+            <div class="sec-head">
+              <p class="kicker"><span class="num">01</span>Mixed media</p>
+              <h3>One list for a film, a series, a game, and an album</h3>
+              <p>A mood doesn’t stop at one medium. Sunday night sci-fi can hold Arrival, Severance,
+                Outer Wilds, and the Interstellar soundtrack side by side, because everything in
+                MyTaste lives in the same library.</p>
+            </div>
+            <div class="ui ui-collection" role="img" aria-label="The collection Sunday night sci-fi: slow, strange, and a little lonely. 5 films, 3 series, 4 games and 2 albums; 12 of 14 titles are on your services.">
+              <p class="ui-heading"><svg class="i" aria-hidden="true"><use href="#i-rocket"/></svg>Sunday night sci-fi</p>
+              <p class="ui-muted">Slow, strange, and a little lonely.</p>
+              <div class="pills">
+                <span class="pill pill-sm"><svg class="i" aria-hidden="true"><use href="#i-film"/></svg>5 films</span>
+                <span class="pill pill-sm"><svg class="i" aria-hidden="true"><use href="#i-tv"/></svg>3 series</span>
+                <span class="pill pill-sm"><svg class="i" aria-hidden="true"><use href="#i-trophy"/></svg>4 games</span>
+                <span class="pill pill-sm"><svg class="i" aria-hidden="true"><use href="#i-music"/></svg>2 albums</span>
+              </div>
+              <div class="meter"><span></span></div>
+              <p class="ui-strong">12 of 14 titles are on your services</p>
+            </div>
+          </div>
+          <p class="row-label"><svg class="i" aria-hidden="true"><use href="#i-rocket"/></svg><b>Sunday night sci-fi</b><span>in the order you saved them</span></p>
+          <ul class="strip is-mixed" role="img" aria-label="The collection in saved order: the film Arrival, the series Severance, the game Outer Wilds, the Interstellar soundtrack, the film Blade Runner 2049, the game Mass Effect Legendary Edition and the album TRON: Legacy.">
+            <li class="card"><span class="card-art"><img src="art/arrival.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_netflix.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>Arrival</b><span class="card-meta"><span>Movie · 2016</span><span>★ 7.6</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/severance.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_appletv.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>Severance</b><span class="card-meta"><span>Series · 2022</span><span>★ 8.4</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/g_outerwilds.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge"><svg class="i is-fill" aria-hidden="true"><use href="#i-steam"/></svg></span></span></span><b>Outer Wilds</b><span class="card-meta"><span>Game · 2020</span><span>95%</span></span></li>
+            <li class="card is-sq"><span class="card-art"><img src="art/a_interstellarost.webp" alt="" width="320" height="320" loading="lazy" decoding="async"></span><b>Interstellar (Soundtrack)</b><span class="card-meta"><span>Album · Hans Zimmer</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/br2049.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge badge-folder"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg></span></span></span><b>Blade Runner 2049</b><span class="card-meta"><span>Movie · 2017</span><span>★ 7.6</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/g_masseffect.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge"><svg class="i is-fill" aria-hidden="true"><use href="#i-gamepass"/></svg></span><span class="badge"><svg class="i is-fill" aria-hidden="true"><use href="#i-steam"/></svg></span></span></span><b>Mass Effect Legendary Edition</b><span class="card-meta"><span>Game · 2021</span><span>92%</span></span></li>
+            <li class="card is-sq"><span class="card-art"><img src="art/a_tronlegacy.webp" alt="" width="320" height="320" loading="lazy" decoding="async"></span><b>TRON: Legacy</b><span class="card-meta"><span>Album · Daft Punk</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/exmachina.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_max.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>Ex Machina</b><span class="card-meta"><span>Movie · 2015</span><span>★ 7.6</span></span></li>
+          </ul>
+        </section>
+
+        <section class="sec" id="taste-lists" data-index="Your lists">
+          <div class="sec-top is-flipped">
+            <div class="sec-head">
+              <p class="kicker"><span class="num">02</span>Your lists</p>
+              <h3>Your own lists, one tap away</h3>
+              <p>The + on any poster, game, or album opens your collections. Start with Watchlist
+                and My favourites, then make a list for every mood, each with its own name, icon,
+                and description.</p>
+            </div>
+            <div class="save" role="img" aria-label="The Save to popover on the Arrival poster: Watchlist and Sunday night sci-fi are ticked; My favourites, Comfort rewatches and Game night are not; and there is a New collection option.">
+              <span class="save-poster"><img src="art/arrival.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img src="art/svc_netflix.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span><span class="saved"><svg class="i" aria-hidden="true"><use href="#i-bookmark"/></svg><svg class="i" aria-hidden="true"><use href="#i-rocket"/></svg></span></span>
+              <div class="popover">
+                <small>Save to</small>
+                <span class="option is-on"><i><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></i><svg class="i" aria-hidden="true"><use href="#i-bookmark"/></svg>Watchlist</span>
+                <span class="option"><i></i><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>My favourites</span>
+                <span class="option is-on"><i><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></i><svg class="i" aria-hidden="true"><use href="#i-rocket"/></svg>Sunday night sci-fi</span>
+                <span class="option"><i></i><svg class="i" aria-hidden="true"><use href="#i-smile"/></svg>Comfort rewatches</span>
+                <span class="option"><i></i><svg class="i" aria-hidden="true"><use href="#i-trophy"/></svg>Game night</span>
+                <span class="option option-new"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>New collection…</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="sec" id="taste-agents" data-index="For your agents">
+          <div class="sec-top">
+            <div class="sec-head">
+              <p class="kicker"><span class="num">03</span>For your agents<span class="tag">Coming next</span></p>
+              <h3>Give your agent your taste, not a paragraph about it</h3>
+              <p>Every collection exports as one .taste file: plain JSON with real catalog IDs, your
+                order, and your notes. Attach it to any AI agent and it knows what you love and
+                what you have saved for later, without scraping a page or guessing from a
+                description.</p>
+              <p class="pills"><span class="pill">What should I watch tonight?</span><span class="pill">Find games like these</span><span class="pill">Build a playlist to match</span></p>
+            </div>
+            <div class="ui ui-flush chat" role="img" aria-label="A conversation with an agent. You attach sunday-night-sci-fi.taste and ask what to watch tonight. The agent answers that the list runs slow, strange and a little lonely, and suggests Annihilation, which you haven't saved yet.">
+              <p class="chat-head"><span class="pill-icon is-accent"><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg></span>Your agent</p>
+              <div class="chat-body">
+                <div class="chat-you">
+                  <span class="attachment"><span class="pill-icon is-accent"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span><code>sunday-night-sci-fi.taste</code></span>
+                  <p>This is my taste. What should I watch tonight?</p>
+                </div>
+                <p class="chat-agent">Your list runs slow, strange and a little lonely: Arrival, Severance,
+                  Outer Wilds. Annihilation belongs on it, and you haven’t saved it yet.</p>
+                <div class="result"><img src="art/annihilation.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span><b>Annihilation</b><small>Movie · 2018</small></span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="sec" id="taste-people" data-index="For other people">
+          <div class="sec-top">
+            <div class="sec-head">
+              <p class="kicker"><span class="num">04</span>For other people<span class="tag">Coming next</span></p>
+              <h3>Hand someone a list, like a mixtape</h3>
+              <p>Send the same .taste file however you like. Whoever opens it gets your list checked
+                against their own services, and you can add the collections other people share
+                with you.</p>
+            </div>
+            <div class="handoff" role="img" aria-label="You send the file sunday-night-sci-fi.taste, 14 items, to a friend, who adds it to their collections.">
+              <div class="handoff-row">
+                <span class="person"><span class="avatar" style="--c1: #baa3fe; --c2: #9a71f5">A</span>You</span>
+                <span class="dashes"></span>
+                <span class="taste-file"><span class="pill-icon is-accent"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span><b>sunday-night-sci-fi</b><small>.taste · 14 items</small></span>
+                <span class="dashes"></span>
+                <span class="person"><span class="avatar" style="--c1: #fc928a; --c2: #ed5350">M</span>A friend</span>
+              </div>
+              <p class="handoff-add"><span class="pill"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add to my collections</span></p>
+            </div>
+          </div>
+        </section>
+
+        <section class="sec" id="taste-format" data-index="The .taste format">
+          <div class="sec-top">
+            <div class="sec-head">
+              <p class="kicker"><span class="num">05</span>The .taste format</p>
+              <h3>One file for a vibe</h3>
+              <p>A .taste file is an open, ZIP-based format. Inside, taste.json lists collections
+                and the items in them with real catalog IDs, links, and where each title can be
+                found, plus optional posters and screenshots. People can open it; agents can read
+                it.</p>
+              <p class="sec-actions"><a class="button" href="https://github.com/RUverse/taste" rel="noopener">Read the spec<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a><span class="ui-muted">github.com/RUverse/taste</span></p>
+            </div>
+            <div class="ui ui-flush" role="img" aria-label="A taste.json file listing the collection Sunday night sci-fi with a movie, a series and a game, and the item Arrival with its TMDB id.">
+              <p class="chat-head"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg><code>taste.json</code></p>
+<pre class="code"><code>{
+  <span class="k">"taste"</span>: <span class="s">"0.1"</span>,
+  <span class="k">"collections"</span>: [{
+    <span class="k">"id"</span>: <span class="s">"sunday-night-sci-fi"</span>,
+    <span class="k">"name"</span>: <span class="s">"Sunday night sci-fi"</span>,
+    <span class="k">"entries"</span>: [
+      { <span class="k">"item"</span>: <span class="s">"movie-tmdb-329865"</span>,
+        <span class="k">"note"</span>: <span class="s">"Start here."</span> },
+      { <span class="k">"item"</span>: <span class="s">"tv-tmdb-95396"</span> },
+      { <span class="k">"item"</span>: <span class="s">"game-steam-753640"</span> }
+    ]
+  }],
+  <span class="k">"items"</span>: {
+    <span class="k">"movie-tmdb-329865"</span>: {
+      <span class="k">"kind"</span>: <span class="s">"movie"</span>,
+      <span class="k">"title"</span>: <span class="s">"Arrival"</span>,
+      <span class="k">"year"</span>: <span class="n">2016</span>,
+      <span class="k">"ids"</span>: { <span class="k">"tmdb"</span>: <span class="n">329865</span> }
+    }
+  }
+}</code></pre>
+            </div>
+          </div>
+          <div class="trio">
+            <div><h4>Inside the file</h4>
+<pre class="tree"><code>sunday-night-sci-fi.taste
+├─ mimetype
+├─ taste.json
+└─ files/   posters, screenshots</code></pre></div>
+            <div><h4>For people</h4><p>Open it in MyTaste and the list appears with posters, notes, and where to watch each title.</p></div>
+            <div><h4>For agents</h4><p>Plain JSON with stable IDs. Hand an agent the file and it knows your taste without scraping anything.</p></div>
+          </div>
+        </section>
+
+        <section class="sec" id="taste-ready" data-index="Ready-made collections">
+          <div class="sec-top">
+            <div class="sec-head">
+              <p class="kicker"><span class="num">06</span>Ready-made collections</p>
+              <h3>Some collections make themselves</h3>
+              <p>Popular, Latest, and every genre come built in. Each one is a live filter over what
+                your services carry and what’s in your folders, so it is never out of date.</p>
+            </div>
+            <div class="ui" role="img" aria-label="Built-in collections: Popular, Latest, Action, Comedy, Drama, Science Fiction (selected), Thriller, Animation, Documentary and Romance.">
+              <div class="ui-row"><b>Built in</b></div>
+              <div class="pills">
+                <span class="pill"><svg class="i" aria-hidden="true"><use href="#i-flame"/></svg>Popular</span>
+                <span class="pill"><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg>Latest</span>
+                <span class="pill">Action</span>
+                <span class="pill">Comedy</span>
+                <span class="pill">Drama</span>
+                <span class="pill is-on">Science Fiction</span>
+                <span class="pill">Thriller</span>
+                <span class="pill">Animation</span>
+                <span class="pill">Documentary</span>
+                <span class="pill">Romance</span>
+              </div>
+            </div>
+          </div>
+          <p class="row-label"><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg><b>Science Fiction</b><span>everything in the genre you can watch right now</span></p>
+          <ul class="strip" role="img" aria-label="Science Fiction: Arrival, Blade Runner 2049, Ex Machina, Annihilation, Her, The Matrix and Alien.">
+            <li class="card"><span class="card-art"><img src="art/arrival.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_netflix.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>Arrival</b><span class="card-meta"><span>2016</span><span>★ 7.6</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/br2049.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge badge-folder"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg></span></span></span><b>Blade Runner 2049</b><span class="card-meta"><span>2017</span><span>★ 7.6</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/exmachina.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_max.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>Ex Machina</b><span class="card-meta"><span>2015</span><span>★ 7.6</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/annihilation.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_prime.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>Annihilation</b><span class="card-meta"><span>2018</span><span>★ 6.5</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/her.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_netflix.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>Her</b><span class="card-meta"><span>2013</span><span>★ 7.8</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/matrix.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_max.webp" alt="" width="64" height="64" loading="lazy" decoding="async"><span class="badge badge-folder"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg></span></span></span><b>The Matrix</b><span class="card-meta"><span>1999</span><span>★ 8.3</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/alien.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge badge-folder"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg></span></span></span><b>Alien</b><span class="card-meta"><span>1979</span><span>★ 8.2</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/interstellar.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge badge-folder"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg></span></span></span><b>Interstellar</b><span class="card-meta"><span>2014</span><span>★ 8.5</span></span></li>
+          </ul>
+        </section>
+
+        <footer class="page-foot">
+          <div class="foot-main">
+            <p class="foot-next"><span>Next</span><a href="#for-you" data-page="for-you">For you: what’s next, found by your taste<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+            <p class="foot-actions"><a class="button button-solid" href="#self-host" data-page="self-host">Self-host it</a><a class="button" href="#sign-in" data-page="sign-in">Join the waitlist</a></p>
+          </div>
+          <div class="foot-small">
+            <p>Posters and metadata from TMDB. Game art from Steam. Album covers from the Cover Art Archive. MyTaste is not endorsed or certified by TMDB.</p>
+            <p>MIT licensed · <a href="https://github.com/RUverse/my-taste" rel="noopener">github.com/RUverse/my-taste</a></p>
+          </div>
+        </footer>
+      </article>
+
+      <!-- ================================ For you ================================ -->
+      <!-- Not built yet: this page shows what finding by taste should be. -->
+      <article class="page" id="for-you" aria-labelledby="for-you-title">
+        <header class="page-hero">
+          <div class="page-heading">
+            <p class="eyebrow">For you<span class="tag">On the roadmap</span></p>
+            <h2 id="for-you-title" tabindex="-1">Find what’s next, by your own taste.</h2>
+            <p class="lead">MyTaste learns from what you save, finish, and replay, then looks through
+              everything you can already play for what fits. It answers with a few picks instead
+              of a wall, and says why it chose each one.</p>
+            <p class="legend">This part isn’t built yet. The page shows where MyTaste is going.</p>
+          </div>
+          <div class="hang" aria-hidden="true">
+            <div class="hang-col" style="--sl: 16px; --sr: 3px; --h: 43rem; --off: -1.9rem"><img src="art/exmachina.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><img src="art/a_bladerunnerost.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/g_citizensleeper.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><img src="art/pastlives.webp" alt="" width="300" height="450" loading="lazy" decoding="async"></div>
+            <div class="hang-col" style="--sl: 4px; --sr: 22px; --h: 49rem; --off: 0rem"><img src="art/annihilation.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><img src="art/g_disco.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><img src="art/succession.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><img src="art/a_lonerism.webp" alt="" width="320" height="320" loading="lazy" decoding="async"></div>
+            <div class="hang-col" style="--sl: 20px; --sr: 8px; --h: 38rem; --off: -4.4rem"><img src="art/slowhorses.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><img src="art/a_inrainbows.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><img src="art/darktv.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><img src="art/g_deathstranding.webp" alt="" width="300" height="450" loading="lazy" decoding="async"></div>
+          </div>
+        </header>
+
+        <section class="sec" id="you-tonight" data-index="Tonight">
+          <div class="sec-top">
+            <div class="sec-head">
+              <p class="kicker"><span class="num">01</span>Tonight</p>
+              <h3>Three picks, not three hundred</h3>
+              <p>Open MyTaste and it already has an answer: three things that fit your taste and
+                are on your services, in your folders, or in your library right now. Say how long
+                you have or who is on the sofa, and it picks again.</p>
+            </div>
+            <div class="ui" role="img" aria-label="Choices for tonight. Under 2 hours is on; the others are With Mina, Something new, and A game instead.">
+              <div class="ui-row"><b>Tonight</b><span class="ui-muted">Sunday, 9:10 pm</span></div>
+              <div class="pills">
+                <span class="pill is-on"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>Under 2 hours</span>
+                <span class="pill"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>With Mina</span>
+                <span class="pill"><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg>Something new</span>
+                <span class="pill"><svg class="i" aria-hidden="true"><use href="#i-trophy"/></svg>A game instead</span>
+              </div>
+              <p class="ui-note">Each choice narrows the picks. None of them is needed.</p>
+            </div>
+          </div>
+          <ul class="picks" role="img" aria-label="Three picks for tonight, each with its reason and where to play it: Ex Machina on HBO Max, Past Lives in your Movies folder, and Slow Horses on Apple TV.">
+            <li class="pick"><img src="art/exmachina.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><div><b>Ex Machina</b><small>Movie · 2015 · 1h 48m</small><p>Quiet, cerebral science fiction, like Arrival and Annihilation in your Sunday night sci-fi.</p><span class="where"><img src="art/svc_max.webp" alt="" width="64" height="64" loading="lazy" decoding="async">On HBO Max</span></div></li>
+            <li class="pick"><img src="art/pastlives.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><div><b>Past Lives</b><small>Movie · 2023 · 1h 46m</small><p>You watched Her to the end twice. This one is as gentle and as sad.</p><span class="where"><span class="badge badge-folder"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg></span>In your Movies folder</span></div></li>
+            <li class="pick"><img src="art/slowhorses.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><div><b>Slow Horses</b><small>Series · 2022 · 45 min episodes</small><p>Dry, sharp, and short. You finished Severance in a week.</p><span class="where"><img src="art/svc_appletv.webp" alt="" width="64" height="64" loading="lazy" decoding="async">On Apple TV</span></div></li>
+          </ul>
+        </section>
+
+        <section class="sec" id="you-why" data-index="Every pick says why">
+          <div class="sec-top is-flipped">
+            <div class="sec-head">
+              <p class="kicker"><span class="num">02</span>Because you saved</p>
+              <h3>Every pick says why</h3>
+              <p>Nothing here is a black box. A pick names the things of yours it comes from: a
+                collection, a director you keep saving, a game you gave a whole weekend. Then you
+                can answer back with more like this, less like this, or seen it.</p>
+            </div>
+            <div class="ui" role="img" aria-label="Why Ex Machina was picked: you saved Arrival and Annihilation, and both are in Sunday night sci-fi. What they share: quiet science fiction, a small cast, Alex Garland, and the 2010s. You can answer More like this, Less like this, or Seen it.">
+              <p class="ui-label">Because you saved</p>
+              <div class="pills">
+                <span class="pill"><img src="art/arrival.webp" alt="" width="300" height="450" loading="lazy" decoding="async">Arrival</span>
+                <span class="pill"><img src="art/annihilation.webp" alt="" width="300" height="450" loading="lazy" decoding="async">Annihilation</span>
+                <span class="pill"><svg class="i" aria-hidden="true"><use href="#i-rocket"/></svg>Sunday night sci-fi</span>
+              </div>
+              <p class="ui-label">MyTaste picked</p>
+              <div class="result"><img src="art/exmachina.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span><b>Ex Machina</b><small>Movie · 2015 · on HBO Max</small></span></div>
+              <p class="ui-label">What they share</p>
+              <div class="pills">
+                <span class="pill pill-sm">Quiet science fiction</span>
+                <span class="pill pill-sm">Small cast</span>
+                <span class="pill pill-sm">Alex Garland</span>
+                <span class="pill pill-sm">2010s</span>
+              </div>
+              <div class="pills ui-actions">
+                <span class="pill is-on"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>More like this</span>
+                <span class="pill">Less like this</span>
+                <span class="pill"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Seen it</span>
+              </div>
+            </div>
+          </div>
+          <p class="row-label"><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg><b>Because you saved Arrival</b><span>films, a series, a game, and an album</span></p>
+          <ul class="strip is-mixed" role="img" aria-label="Picks that follow from Arrival, each with a short reason: Blade Runner 2049 and Dune for the same director, Ex Machina for quiet science fiction, the game Outer Wilds for the same wonder, the series Dark, Her, the Interstellar soundtrack, and Interstellar.">
+            <li class="card"><span class="card-art"><img src="art/br2049.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge badge-folder"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg></span></span></span><b>Blade Runner 2049</b><span class="card-meta"><span>Same director</span><span>★ 7.6</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/exmachina.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_max.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>Ex Machina</b><span class="card-meta"><span>Quiet science fiction</span><span>★ 7.6</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/g_outerwilds.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge"><svg class="i is-fill" aria-hidden="true"><use href="#i-steam"/></svg></span></span></span><b>Outer Wilds</b><span class="card-meta"><span>The same wonder</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/dune1.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_max.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>Dune</b><span class="card-meta"><span>Same director</span><span>★ 7.8</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/darktv.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_netflix.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>Dark</b><span class="card-meta"><span>Time, and a puzzle</span><span>★ 8.4</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/her.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><img class="badge" src="art/svc_netflix.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span></span><b>Her</b><span class="card-meta"><span>Language and loneliness</span><span>★ 7.8</span></span></li>
+            <li class="card is-sq"><span class="card-art"><img src="art/a_interstellarost.webp" alt="" width="320" height="320" loading="lazy" decoding="async"></span><b>Interstellar (Soundtrack)</b><span class="card-meta"><span>For the same night</span></span></li>
+            <li class="card"><span class="card-art"><img src="art/interstellar.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span class="badges"><span class="badge badge-folder"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg></span></span></span><b>Interstellar</b><span class="card-meta"><span>Big, sad space</span><span>★ 8.5</span></span></li>
+          </ul>
+        </section>
+
+        <section class="sec" id="you-fits" data-index="Fits this collection">
+          <div class="sec-top">
+            <div class="sec-head">
+              <p class="kicker"><span class="num">03</span>Fits this collection</p>
+              <h3>A collection can suggest what belongs in it</h3>
+              <p>Every taste collection describes a mood. MyTaste reads it and offers what fits, in
+                every kind of media: a film, a game, and an album for the same Sunday night. One
+                tap adds it.</p>
+            </div>
+            <div class="ui ui-flush" role="img" aria-label="Under the collection Sunday night sci-fi, three things that fit it, each with an add button: the film Annihilation, the game Citizen Sleeper, and the Blade Runner soundtrack by Vangelis.">
+              <p class="chat-head"><svg class="i" aria-hidden="true"><use href="#i-rocket"/></svg>Sunday night sci-fi<span class="ui-muted">14 titles</span></p>
+              <div class="fits">
+                <small>Fits this collection</small>
+                <div class="result"><img src="art/annihilation.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span><b>Annihilation</b><small>Movie · 2018 · on Prime Video</small></span><i class="add"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></i></div>
+                <div class="result"><img src="art/g_citizensleeper.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span><b>Citizen Sleeper</b><small>Game · 2022 · in Game Pass</small></span><i class="add"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></i></div>
+                <div class="result"><img src="art/a_bladerunnerost.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><span><b>Blade Runner</b><small>Album · Vangelis</small></span><i class="add"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></i></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="sec" id="you-profile" data-index="Your taste">
+          <div class="sec-top is-flipped">
+            <div class="sec-head">
+              <p class="kicker"><span class="num">04</span>Your taste</p>
+              <h3>Your taste, written down where you can read it</h3>
+              <p>MyTaste keeps a plain portrait of what you like: the genres, decades, people, and
+                moods that keep turning up, for each kind of media and across them. You can read
+                it, correct it, and take it with you inside your .taste file.</p>
+            </div>
+            <div class="ui" role="img" aria-label="A taste portrait across all media. Strongest first: science fiction, slow and quiet, the 2010s, Denis Villeneuve, story games, and electronic scores. Horror and reality TV are marked not for me.">
+              <div class="ui-row"><b>Your taste</b><span class="seg seg-sm"><span class="is-on">All</span><span>Films</span><span>Games</span><span>Music</span></span></div>
+              <ul class="traits">
+                <li><span>Science fiction</span><span class="meter" style="--v: 88%"><span></span></span></li>
+                <li><span>Slow and quiet</span><span class="meter" style="--v: 74%"><span></span></span></li>
+                <li><span>2010s</span><span class="meter" style="--v: 61%"><span></span></span></li>
+                <li><span>Denis Villeneuve</span><span class="meter" style="--v: 52%"><span></span></span></li>
+                <li><span>Story games</span><span class="meter" style="--v: 47%"><span></span></span></li>
+                <li><span>Electronic scores</span><span class="meter" style="--v: 38%"><span></span></span></li>
+              </ul>
+              <p class="ui-label">Not for me</p>
+              <div class="pills">
+                <span class="pill pill-sm">Horror<svg class="i" aria-hidden="true"><use href="#i-x"/></svg></span>
+                <span class="pill pill-sm">Reality TV<svg class="i" aria-hidden="true"><use href="#i-x"/></svg></span>
+                <span class="pill pill-sm"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="sec" id="you-agents" data-index="With your agents">
+          <div class="sec-top">
+            <div class="sec-head">
+              <p class="kicker"><span class="num">05</span>With your agents</p>
+              <h3>Or ask in your own words</h3>
+              <p>Your AI agent can ask MyTaste directly. It gets your taste, your library, and what
+                your services carry, so “something like Severance, but funnier” comes back as
+                things you can press play on.</p>
+            </div>
+            <div class="ui ui-flush chat" role="img" aria-label="A conversation with an agent connected to MyTaste. You ask for something like Severance but funnier, one episode before bed. The agent offers two series that fit your taste and are on services you pay for: Slow Horses on Apple TV and Succession on HBO Max.">
+              <p class="chat-head"><span class="pill-icon is-accent"><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg></span>Your agent<span class="ui-muted">connected to MyTaste</span></p>
+              <div class="chat-body">
+                <div class="chat-you"><p>Something like Severance, but funnier. One episode before bed.</p></div>
+                <p class="chat-agent">Two that fit your taste and are on services you pay for:</p>
+                <div class="result"><img src="art/slowhorses.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span><b>Slow Horses</b><small>A worse office with better jokes</small></span><span class="where"><img src="art/svc_appletv.webp" alt="" width="64" height="64" loading="lazy" decoding="async">Apple TV</span></div>
+                <div class="result"><img src="art/succession.webp" alt="" width="300" height="450" loading="lazy" decoding="async"><span><b>Succession</b><small>Office politics, played for laughs</small></span><span class="where"><img src="art/svc_max.webp" alt="" width="64" height="64" loading="lazy" decoding="async">HBO Max</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="sec" id="you-private" data-index="On your own machine">
+          <div class="sec-head">
+            <p class="kicker"><span class="num">06</span>On your own machine</p>
+            <h3>Your taste stays yours</h3>
+          </div>
+          <div class="trio">
+            <div><h4>Private</h4><p>Your taste is worked out on your own server, from your own saves and plays. Nothing is sent away to be profiled.</p></div>
+            <div><h4>Nobody pays to be on your wall</h4><p>No promoted titles and no watch-time targets. A pick is there because it fits you.</p></div>
+            <div><h4>Only what you can play</h4><p>Picks come first from your services, folders, and libraries, so the answer is something you can start tonight.</p></div>
+          </div>
+        </section>
+
+        <footer class="page-foot">
+          <div class="foot-main">
+            <p class="foot-next"><span>Next</span><a href="#self-host" data-page="self-host">Self-host: run MyTaste on your own machine<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+            <p class="foot-actions"><a class="button button-solid" href="#self-host" data-page="self-host">Self-host it</a><a class="button" href="#sign-in" data-page="sign-in">Join the waitlist</a></p>
+          </div>
+          <div class="foot-small">
+            <p>Posters and metadata from TMDB. Game art from Steam. Album covers from the Cover Art Archive. MyTaste is not endorsed or certified by TMDB.</p>
+            <p>MIT licensed · <a href="https://github.com/RUverse/my-taste" rel="noopener">github.com/RUverse/my-taste</a></p>
+          </div>
+        </footer>
+      </article>
+
+      <!-- ================================ Self-host ================================ -->
+      <article class="page" id="self-host" aria-labelledby="self-host-title">
+        <header class="page-hero has-side">
+          <div class="page-heading">
+            <p class="eyebrow">Self-host</p>
+            <h2 id="self-host-title" tabindex="-1">Free, open source, and at home on a Raspberry Pi.</h2>
+            <p class="lead">MyTaste runs on anything with Python 3.11. Your library, your lists, and
+              your accounts stay on your own machine.</p>
+            <p class="sec-actions">
+              <a class="button button-solid" href="https://github.com/RUverse/my-taste#quick-start" rel="noopener">Setup guide<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              <a class="button" href="https://github.com/RUverse/my-taste" rel="noopener">View on GitHub</a>
+            </p>
+          </div>
+          <div class="hero-side">
+            <div class="ui ui-flush terminal">
+              <p class="chat-head"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>terminal</p>
+<pre class="code"><code><span class="p">$</span> git clone https://github.com/RUverse/my-taste
+<span class="p">$</span> cd my-taste
+<span class="p">$</span> uv sync
+<span class="p">$</span> export MYTASTE_TMDB_TOKEN=your-token
+<span class="p">$</span> uv run mytaste serve
+<span class="o">Uvicorn running on http://127.0.0.1:8000</span></code></pre>
+            </div>
+            <p class="ui-note">Prefer containers? The repository has a Docker Compose example.</p>
+          </div>
+        </header>
+
+        <section class="sec" id="host-steps" data-index="Three steps">
+          <div class="sec-head">
+            <p class="kicker"><span class="num">01</span>Three steps</p>
+            <h3>From nothing to your own wall</h3>
+          </div>
+          <ol class="trio steps">
+            <li><h4>Get a TMDB token</h4><p>Free from the <a href="https://www.themoviedb.org/settings/api" rel="noopener">API section</a> of your TMDB account. It supplies posters, cast, and where each title streams.</p></li>
+            <li><h4>Run it</h4><p>Clone the repository, sync its dependencies with uv, and start the server. Or use the Docker Compose example.</p></li>
+            <li><h4>Add services and folders</h4><p>Create the owner account, pick your country and subscriptions, then point MyTaste at a folder if you have one.</p></li>
+          </ol>
+        </section>
+
+        <section class="sec" id="host-know" data-index="Good to know">
+          <div class="sec-head">
+            <p class="kicker"><span class="num">02</span>Good to know</p>
+            <h3>Before you start</h3>
+          </div>
+          <div class="trio">
+            <div><h4>Playing local files needs ffmpeg</h4><p>Install it on the server and MyTaste streams whatever the browser can’t play directly.</p></div>
+            <div><h4>Invite friends by username</h4><p>Connect your server to MyTaste to offer Sign in with MyTaste and choose which libraries each friend sees.</p></div>
+            <div><h4>Private by default</h4><p>It listens on your own machine. Keep it on a home network or VPN, or put it behind an HTTPS proxy before opening it up.</p></div>
+          </div>
+        </section>
+
+        <section class="sec" id="host-plex" data-index="Coming from Plex">
+          <div class="sec-head">
+            <p class="kicker"><span class="num">03</span>Coming from Plex or Jellyfin</p>
+            <h3>An open-source alternative, for more than your own files</h3>
+            <p>If you run Plex or Jellyfin, MyTaste will feel familiar: it reads the same folders,
+              matches titles the same way, and plays them in the browser. What it adds is
+              everything you don’t keep on a drive.</p>
+          </div>
+          <div class="trio">
+            <div><h4>What carries over</h4><p>Point it at the folders you already have. Layouts such as <code>Title (2019)/</code> and <code>Show/Season 1/</code> are understood, files are never moved or changed, and each person at home gets a profile.</p></div>
+            <div><h4>What it adds</h4><p>Your streaming subscriptions on the same wall as your files, your Steam library and Game Pass, albums, and taste collections that mix all of them.</p></div>
+            <div><h4>What it doesn’t do</h4><p>There are no TV or phone apps: MyTaste plays in a web browser. Files the browser can’t play directly need ffmpeg on the server.</p></div>
+          </div>
+        </section>
+
+        <footer class="page-foot">
+          <div class="foot-main">
+            <p class="foot-next"><span>Next</span><a href="#sign-in" data-page="sign-in">Sign in: join the waitlist for hosted MyTaste<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+            <p class="foot-actions"><a class="button button-solid" href="https://github.com/RUverse/my-taste#quick-start" rel="noopener">Setup guide</a><a class="button" href="#sign-in" data-page="sign-in">Join the waitlist</a></p>
+          </div>
+          <div class="foot-small">
+            <p>MyTaste uses the TMDB API but is not endorsed or certified by TMDB.</p>
+            <p>MIT licensed · <a href="https://github.com/RUverse/my-taste" rel="noopener">github.com/RUverse/my-taste</a></p>
+          </div>
+        </footer>
+      </article>
+
+      <!-- ================================ Sign in ================================ -->
+      <article class="page" id="sign-in" aria-labelledby="sign-in-title">
+        <header class="page-hero has-side">
+          <div class="page-heading">
+            <p class="eyebrow">Sign in</p>
+            <h2 id="sign-in-title" tabindex="-1">Hosted MyTaste is opening gradually.</h2>
+            <p class="lead">Join the waitlist and we’ll email you when there’s room for you. Until
+              then, MyTaste runs on your own machine.</p>
+            <p class="sec-actions"><a class="button" href="#self-host" data-page="self-host">Self-host it<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+          </div>
+          <div class="hero-side">
+            <!-- The waitlist form posts to the MyTaste Hub, which keeps the list. -->
+            <div class="ui waitlist">
+              <form class="waitlist-form" action="https://hub.mytaste.cc/api/waitlist" method="post" novalidate aria-labelledby="waitlist-title">
+                <h3 id="waitlist-title">Join the waitlist</h3>
+
+                <label class="field">
+                  <span>Email address</span>
+                  <input type="email" name="email" autocomplete="email" placeholder="you@example.com" required maxlength="254">
+                </label>
+
+                <label class="field">
+                  <span>Who is MyTaste for?</span>
+                  <select name="audience" required>
+                    <option value="" selected disabled>Choose one</option>
+                    <option value="me">Just me</option>
+                    <option value="household">Me and my household</option>
+                    <option value="friends">Friends and family</option>
+                    <option value="community">A club or community</option>
+                  </select>
+                </label>
+
+                <fieldset class="field">
+                  <legend>What do you want in one place? <span>Select all that apply.</span></legend>
+                  <div class="chips">
+                    <label class="chip"><input type="checkbox" name="interests" value="streaming"><span>Streaming services</span></label>
+                    <label class="chip"><input type="checkbox" name="interests" value="library"><span>My own movies and shows</span></label>
+                    <label class="chip"><input type="checkbox" name="interests" value="games"><span>Games</span></label>
+                    <label class="chip"><input type="checkbox" name="interests" value="music"><span>Music</span></label>
+                    <label class="chip"><input type="checkbox" name="interests" value="articles"><span>Articles</span></label>
+                    <label class="chip"><input type="checkbox" name="interests" value="sharing"><span>Sharing collections</span></label>
+                  </div>
+                </fieldset>
+
+                <!-- People never see this field; bots fill it in. -->
+                <label class="trap" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+
+                <p class="waitlist-status" role="status"></p>
+                <button class="button button-solid waitlist-submit" type="submit">Join the waitlist</button>
+                <noscript><p class="ui-note">Turn on JavaScript to join the waitlist.</p></noscript>
+              </form>
+
+              <div class="waitlist-done" hidden>
+                <h3 tabindex="-1">You’re on the list</h3>
+                <p>Thanks. We’ll email you when hosted MyTaste has room for you.</p>
+              </div>
+            </div>
+          </div>
+        </header>
+      </article>
     </div>
   </main>
 
@@ -281,6 +1256,8 @@ uv run mytaste serve</code></pre>
       <use href="#taste-mark"/>
     </svg>
   </a>
+  <!-- The open page's sections, listed under the small logo (main.js fills it in). -->
+  <nav class="index" aria-label="On this page" inert><ol></ol></nav>
   <!-- The covers' tops stay tucked under the bar so the small logo's glow never shows. -->
   <div class="covers" aria-hidden="true">
     <div class="cover" style="--f0: 0; --fw: 0.42; --dy: -12px; --sl: 0px; --sr: 9px; --shade: var(--cover-1); --open-delay: 0.08s; --close-delay: 0s"></div>
@@ -288,60 +1265,6 @@ uv run mytaste serve</code></pre>
     <div class="cover" style="--f0: 0.6; --fw: 0.4; --dy: -12px; --sl: 2px; --sr: 10px; --shade: var(--cover-3); --open-delay: 0s; --close-delay: 0.08s"></div>
   </div>
 
-  <!-- The waitlist form posts to the MyTaste Hub, which keeps the list. -->
-  <dialog class="waitlist" id="waitlist" aria-labelledby="waitlist-title" aria-describedby="waitlist-intro">
-    <div class="waitlist-body">
-      <button class="waitlist-close" type="button" data-close-waitlist aria-label="Close">
-        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 3l10 10M13 3L3 13"/></svg>
-      </button>
-      <form class="waitlist-form" action="https://hub.mytaste.cc/api/waitlist" method="post" novalidate>
-        <h2 id="waitlist-title">Join the waitlist</h2>
-        <p id="waitlist-intro">Hosted MyTaste is rolling out gradually. Tell us a little about your
-          setup and we'll add you to the list.</p>
-
-        <label class="field">
-          <span>Email address</span>
-          <input type="email" name="email" autocomplete="email" placeholder="you@example.com" required maxlength="254">
-        </label>
-
-        <label class="field">
-          <span>Who is MyTaste for?</span>
-          <select name="audience" required>
-            <option value="" selected disabled>Choose one</option>
-            <option value="me">Just me</option>
-            <option value="household">Me and my household</option>
-            <option value="friends">Friends and family</option>
-            <option value="community">A club or community</option>
-          </select>
-        </label>
-
-        <fieldset class="field">
-          <legend>What do you want in one place? <span>Select all that apply.</span></legend>
-          <div class="chips">
-            <label class="chip"><input type="checkbox" name="interests" value="streaming"><span>Streaming services</span></label>
-            <label class="chip"><input type="checkbox" name="interests" value="library"><span>My own movies and shows</span></label>
-            <label class="chip"><input type="checkbox" name="interests" value="games"><span>Games</span></label>
-            <label class="chip"><input type="checkbox" name="interests" value="music"><span>Music</span></label>
-            <label class="chip"><input type="checkbox" name="interests" value="articles"><span>Articles</span></label>
-            <label class="chip"><input type="checkbox" name="interests" value="sharing"><span>Sharing collections</span></label>
-          </div>
-        </fieldset>
-
-        <!-- People never see this field; bots fill it in. -->
-        <label class="trap" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
-
-        <p class="waitlist-status" role="status"></p>
-        <button class="button button-solid waitlist-submit" type="submit">Join the waitlist</button>
-      </form>
-
-      <div class="waitlist-done" hidden>
-        <h2 tabindex="-1">You're on the list</h2>
-        <p>Thanks. We'll email you when hosted MyTaste has room for you.</p>
-        <button class="button button-solid waitlist-submit" type="button" data-close-waitlist>Done</button>
-      </div>
-    </div>
-  </dialog>
-
-  <script src="main.js" defer></script>
+  <script src="main.js?v=2" defer></script>
 </body>
 </html>

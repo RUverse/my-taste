@@ -102,7 +102,7 @@
     fill.style.setProperty("--a", String(alpha));
     slant(fill);
     el.append(fill);
-    // The solid sheet behind the page text comes last, on top of the panels.
+    // The solid sheet behind the page comes last, on top of the panels.
     curtain.insertBefore(el, curtain.querySelector(".sheet"));
     // Panels slide in and out, so their edge is read where it is now. Only the inner fill
     // takes the cursor's push, so the outer box's position is unaffected by it.
@@ -159,18 +159,121 @@
   document.documentElement.addEventListener("pointerleave", () => aim(null));
   reduceMotion.addEventListener("change", () => aim(null));
 
-  // Pages: the hash names the open page; an empty hash is the home view.
+  // Pages: the hash names the open page, or a section inside one; an empty hash is the home view.
   const pages = new Map([...document.querySelectorAll(".page")].map((page) => [page.id, page]));
   const pageLinks = document.querySelectorAll("a[data-page]");
   const scroller = document.querySelector(".pages");
   const mini = document.querySelector(".mini");
+  // The pages are a stack in the order of the menu: each lies on top of those to its left.
+  const order = [...new Set([...document.querySelectorAll(".nav a[data-page]")].map((link) => link.dataset.page))];
+  // Addresses from before the pages were renamed.
+  const MOVED = { "media-server": "watch", "share-collections": "taste-collections", login: "sign-in" };
   let current = null;
 
-  const show = (id, { focus = true } = {}) => {
+  // The open page's sections, listed under the small logo.
+  const index = document.querySelector(".index");
+  const indexList = index.querySelector("ol");
+  let marks = [];
+  let spyFrame = 0;
+  const topOf = (section) => section.closest(".page").offsetTop + section.offsetTop;
+  const spy = () => {
+    spyFrame = 0;
+    // A section is the current one once its top is above the upper third of the window.
+    const line = scroller.scrollTop + scroller.clientHeight * 0.35;
+    let on = null;
+    for (const mark of marks) {
+      if (topOf(mark.section) <= line) on = mark;
+    }
+    for (const mark of marks) {
+      if (mark === on) mark.link.setAttribute("aria-current", "true");
+      else mark.link.removeAttribute("aria-current");
+    }
+  };
+  const buildIndex = (page) => {
+    marks = [];
+    indexList.replaceChildren();
+    if (page) {
+      for (const section of page.querySelectorAll("[data-index]")) {
+        const link = document.createElement("a");
+        link.href = `#${section.id}`;
+        link.textContent = section.dataset.index;
+        const item = document.createElement("li");
+        item.append(link);
+        indexList.append(item);
+        marks.push({ section, link });
+      }
+    }
+    index.hidden = marks.length === 0;
+    index.inert = marks.length === 0;
+    spy();
+  };
+  scroller.addEventListener(
+    "scroll",
+    () => {
+      if (!spyFrame) spyFrame = requestAnimationFrame(spy);
+    },
+    { passive: true },
+  );
+  window.addEventListener("resize", spy);
+  const scrollToSection = (section, smooth) => {
+    // Leave the section's own top padding above the heading, less a little air.
+    const pad = parseFloat(getComputedStyle(section).paddingTop) || 0;
+    scroller.scrollTo({
+      top: topOf(section) + Math.max(0, pad - 56),
+      behavior: smooth && !reduceMotion.matches ? "smooth" : "auto",
+    });
+  };
+
+  // What a hash points at: a page, and perhaps a section of it.
+  const resolve = (hash) => {
+    const id = MOVED[hash] || hash;
+    if (!id) return { page: null, section: null };
+    if (pages.has(id)) return { page: id, section: null };
+    const target = document.getElementById(id);
+    const page = target && target.closest(".page");
+    return page && target.hasAttribute("data-index") ? { page: page.id, section: target } : { page: null, section: null };
+  };
+
+  const show = (id, { focus = true, section = null } = {}) => {
     const next = pages.has(id) ? id : null;
-    if (next === current) return;
+    if (next === current) {
+      if (section) scrollToSection(section, true);
+      return;
+    }
     body.classList.toggle("is-page", next !== null);
+    // From the home view the page rides in with the sheet. Between pages, one further right in
+    // the menu slides in over the page being left; one further left is uncovered as the page
+    // being left slides away.
+    body.classList.toggle("is-arriving", current === null && next !== null);
+    const back = current !== null && next !== null && order.indexOf(next) < order.indexOf(current);
+    // Read before any class changes: reading layout part-way through them would make the
+    // browser apply a half-changed page, and the slide would be skipped.
+    const scrolled = scroller.scrollTop;
     pages.forEach((page, key) => {
+      if (key === next && page.classList.contains("is-leaving")) {
+        // Reopened while still on its way out: render it afresh, so it starts from its place
+        // in the stack.
+        window.clearTimeout(page.leaving);
+        page.classList.remove("is-leaving", "is-above");
+        page.style.removeProperty("--left-at");
+        page.style.display = "none";
+        void page.offsetWidth;
+        page.style.removeProperty("display");
+      } else if (key === current && key !== next) {
+        // The page being left stays rendered until it is out of sight: covered by the next
+        // one, slid off it, or gone with the sheet. Between pages the scroller goes back to
+        // the top at once, so the page being left is held where it was.
+        page.classList.remove("is-active", "is-below");
+        page.classList.add("is-leaving");
+        page.classList.toggle("is-above", back);
+        page.style.setProperty("--left-at", next ? `${-scrolled}px` : "0px");
+        window.clearTimeout(page.leaving);
+        page.leaving = window.setTimeout(() => {
+          page.classList.remove("is-leaving", "is-above");
+          page.style.removeProperty("--left-at");
+        }, 800);
+      }
+      page.classList.toggle("is-below", key === next && back);
       page.classList.toggle("is-active", key === next);
       page.inert = key !== next;
     });
@@ -183,9 +286,12 @@
     mini.inert = next === null;
     const wasOpen = current !== null;
     current = next;
-    scroller.scrollTop = 0;
+    // Going home, the page keeps its place while it slides away; the next one starts at the top.
+    if (next) scroller.scrollTop = 0;
+    buildIndex(next ? pages.get(next) : null);
+    if (section) scrollToSection(section, false);
     if (focus && next) {
-      pages.get(next).querySelector("h2").focus({ preventScroll: true });
+      (section || pages.get(next).querySelector("h2")).focus({ preventScroll: true });
     } else if (focus && wasOpen) {
       // The hero is still covered for a moment; focus it once the curtain has moved.
       requestAnimationFrame(() => document.querySelector(".mark-link").focus({ preventScroll: true }));
@@ -194,26 +300,45 @@
     window.scrollTo(0, 0);
   };
 
-  const fromHash = () => decodeURIComponent(window.location.hash.slice(1)) || null;
-  window.addEventListener("hashchange", () => show(fromHash()));
+  const fromHash = () => resolve(decodeURIComponent(window.location.hash.slice(1)));
+  const open = (options) => {
+    const { page, section } = fromHash();
+    if (section) section.tabIndex = -1;
+    show(page, { ...options, section });
+  };
+  window.addEventListener("hashchange", () => open());
   // Page links update the URL themselves: following the anchor would scroll the target
   // section into view, starting the page halfway down.
   document.addEventListener("click", (event) => {
-    const link = event.target.closest("a[data-page], .mark-link, .mini");
+    const link = event.target.closest("a[data-page], .mark-link, .mini, .index a");
     if (!link || event.defaultPrevented || event.button !== 0) return;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    if (link.closest(".index")) {
+      const mark = marks.find((entry) => entry.link === link);
+      window.history.replaceState(null, "", link.hash);
+      scrollToSection(mark.section, true);
+      // Focusable only from here, so a keyboard or screen reader continues from the section.
+      mark.section.tabIndex = -1;
+      mark.section.focus({ preventScroll: true });
+      return;
+    }
     const id = link.dataset.page || null;
-    if (id === current) return;
+    if (id === current) {
+      scroller.scrollTo({ top: 0, behavior: reduceMotion.matches ? "auto" : "smooth" });
+      return;
+    }
     window.history.pushState(null, "", id ? `#${id}` : window.location.pathname + window.location.search);
     show(id);
   });
   // Back and Forward also scroll to the section; reset that once the browser has done it.
   window.history.scrollRestoration = "manual";
   window.addEventListener("popstate", () => {
-    show(fromHash());
+    const { page, section } = fromHash();
+    show(page, { section });
     requestAnimationFrame(() => {
-      scroller.scrollTop = 0;
+      if (section) scrollToSection(section, false);
+      else scroller.scrollTop = 0;
     });
   });
   const goHome = () => {
@@ -222,46 +347,29 @@
     show(null);
   };
   document.addEventListener("keydown", (event) => {
-    // An open dialog closes itself on Escape; leave the page open behind it.
-    if (event.key === "Escape" && !document.querySelector("dialog[open]")) goHome();
+    if (event.key === "Escape") goHome();
   });
   // The browser scrolls a linked page's section into view once the document loads; undo it.
   window.addEventListener(
     "load",
     () => {
-      scroller.scrollTop = 0;
+      const { section } = fromHash();
+      if (section) scrollToSection(section, false);
+      else scroller.scrollTop = 0;
       window.scrollTo(0, 0);
     },
     { once: true },
   );
 
-  // Waitlist: a dialog whose form posts JSON to the hub, which keeps the list.
-  const waitlist = document.querySelector(".waitlist");
-  const form = waitlist.querySelector(".waitlist-form");
-  const done = waitlist.querySelector(".waitlist-done");
+  // Waitlist: the form on the Sign in page posts JSON to the hub, which keeps the list.
+  const form = document.querySelector(".waitlist-form");
+  const done = document.querySelector(".waitlist-done");
   const status = form.querySelector(".waitlist-status");
   const submit = form.querySelector('[type="submit"]');
   const say = (message, tone = "") => {
     status.textContent = message;
     status.dataset.tone = tone;
   };
-  document.querySelectorAll("[data-open-waitlist]").forEach((button) => {
-    button.hidden = false;
-    button.addEventListener("click", () => {
-      form.hidden = false;
-      done.hidden = true;
-      say("");
-      waitlist.showModal();
-      form.elements.email.focus();
-    });
-  });
-  waitlist.querySelectorAll("[data-close-waitlist]").forEach((button) => {
-    button.addEventListener("click", () => waitlist.close());
-  });
-  // A click on the backdrop lands on the dialog itself; its content fills the inside.
-  waitlist.addEventListener("click", (event) => {
-    if (event.target === waitlist) waitlist.close();
-  });
   form.addEventListener("input", (event) => {
     event.target.removeAttribute("aria-invalid");
     say("");
@@ -297,7 +405,7 @@
       form.reset();
       form.hidden = true;
       done.hidden = false;
-      done.querySelector("h2").focus();
+      done.querySelector("h3").focus();
     } catch (error) {
       say(error instanceof TypeError ? "Couldn't reach MyTaste. Check your connection and try again." : error.message, "error");
     } finally {
@@ -308,6 +416,6 @@
 
   // Open a linked page without animating the curtain in.
   body.classList.add("no-anim");
-  show(fromHash(), { focus: false });
+  open({ focus: false });
   requestAnimationFrame(() => requestAnimationFrame(() => body.classList.remove("no-anim")));
 })();

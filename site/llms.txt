@@ -1,0 +1,38 @@
+# MyTaste
+
+> MyTaste is a free, open-source (MIT), self-hosted media hub, and an alternative to Plex and Jellyfin for people who also want their streaming services, games, and music in the same place. It runs as a small web app on your own machine, a Raspberry Pi included.
+
+Website: https://mytaste.cc/ · Source: https://github.com/RUverse/my-taste
+
+## What it is
+
+- **One library for everything.** Movies and series from the streaming services you subscribe to, your own video files, your Steam library and Xbox Game Pass, and music albums, browsed in one interface and one order.
+- **Your own files, like Plex or Jellyfin.** Point it at a USB drive, a NAS share, or the folders Plex already uses. It reads the file names, matches each title on TMDB, and plays it in the browser: the original file when the browser can play it, an ffmpeg stream when it can't, with subtitles, audio tracks, and resume. Files are never moved or changed.
+- **Your streaming services.** Choose your country and subscriptions (Netflix, Prime Video, Apple TV, and others) and see what they carry now; each poster shows which service has it.
+- **Games.** One card per game across Steam and the Microsoft Store, marked with your Steam library and your Game Pass plan.
+- **Music.** Albums from MusicBrainz as a grid, a wall, a list, or shelves by artist, decade, or genre; playback opens on Spotify, Apple Music, Bandcamp, or Deezer.
+- **Taste collections.** Lists that mix films, series, games, and albums. `.taste` is an open, ZIP-based file format for such collections that people and AI agents can read.
+- **Profiles.** Each person at home has their own services, collections, and watch progress.
+
+## What it is not
+
+- It has no TV or phone apps. It plays in a web browser.
+- It does not download or host media. It shows what your services carry and plays files you already have.
+- Hosted accounts are not open yet; there is a waitlist on the website. Today it is self-hosted.
+
+## Planned, not built yet
+
+- Exporting a collection as a `.taste` file to hand to a friend or an AI agent, and importing one.
+- Finding by taste: a few picks for tonight from what you save, finish, and replay, each with its reason.
+
+## Good to know
+
+- Requirements: Python 3.11 or later (or Docker), a free TMDB API token, and ffmpeg for playing local files.
+- Install: `git clone https://github.com/RUverse/my-taste`, `uv sync`, set `MYTASTE_TMDB_TOKEN`, `uv run mytaste serve`.
+- Licence: MIT. Movie and series data come from TMDB, streaming availability from JustWatch, album data from MusicBrainz and ListenBrainz. MyTaste is not affiliated with Plex, Jellyfin, or those services.
+
+## Links
+
+- [Website](https://mytaste.cc/): what MyTaste does, page by page
+- [Source code and README](https://github.com/RUverse/my-taste): setup, configuration, and documentation
+- [The .taste format](https://github.com/RUverse/taste): the specification and reference libraries
