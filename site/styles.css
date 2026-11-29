@@ -664,7 +664,7 @@ body:not(.is-page) .page.is-leaving {
 }
 
 /* Uncovered by the page that was on top of it: it is simply there. */
-.page.is-active.is-below {
+.page.is-active.is-below:not(.is-leaving) {
   transition: none;
 }
 

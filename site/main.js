@@ -246,6 +246,9 @@
     // being left slides away.
     body.classList.toggle("is-arriving", current === null && next !== null);
     const back = current !== null && next !== null && order.indexOf(next) < order.indexOf(current);
+    // Read before any class changes: reading layout part-way through them would make the
+    // browser apply a half-changed page, and the slide would be skipped.
+    const scrolled = scroller.scrollTop;
     pages.forEach((page, key) => {
       if (key === next && page.classList.contains("is-leaving")) {
         // Reopened while still on its way out: render it afresh, so it starts from its place
@@ -260,9 +263,10 @@
         // The page being left stays rendered until it is out of sight: covered by the next
         // one, slid off it, or gone with the sheet. Between pages the scroller goes back to
         // the top at once, so the page being left is held where it was.
+        page.classList.remove("is-active", "is-below");
         page.classList.add("is-leaving");
         page.classList.toggle("is-above", back);
-        page.style.setProperty("--left-at", next ? `${-scroller.scrollTop}px` : "0px");
+        page.style.setProperty("--left-at", next ? `${-scrolled}px` : "0px");
         window.clearTimeout(page.leaving);
         page.leaving = window.setTimeout(() => {
           page.classList.remove("is-leaving", "is-above");
