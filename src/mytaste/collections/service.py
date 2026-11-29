@@ -17,6 +17,7 @@ from mytaste.catalog.models import (
 )
 from mytaste.catalog.service import Refine
 from mytaste.catalog.tmdb import TMDBError
+from mytaste.collections.export import TasteFile, export_collection
 from mytaste.collections.models import AlbumEntry, Collection, CollectionItem, GameEntry
 from mytaste.games.models import Game
 from mytaste.music.models import Album
@@ -180,6 +181,35 @@ class CollectionService:
 
     def remove_item(self, collection_id: int, media_type: MediaType, tmdb_id: int) -> bool:
         return self.repository.remove_item(collection_id, media_type, tmdb_id)
+
+    # Exporting --------------------------------------------------------------------------
+
+    async def export(self, collection_id: int, *, region: str = "") -> TasteFile | None:
+        """Return a collection as a ``.taste`` file, or ``None`` if the user has no such
+        collection.
+
+        Everything saved is exported in its saved order, including what a page would leave out
+        because it is filtered or not on the user's services. Where titles stream is the stored
+        snapshot for ``region``; nothing is checked again. The file is built off the event loop.
+        """
+
+        if self.repository.get(collection_id) is None:
+            return None
+        names: dict[int, str] = {}
+        if region:
+            try:
+                providers = await self.catalog.providers(region)
+                names = {provider.id: provider.name for provider in providers}
+            except TMDBError:
+                # Services are then named by their TMDB number.
+                logger.warning("Exporting without service names: TMDB did not list them")
+        return await asyncio.to_thread(
+            export_collection,
+            self.repository,
+            collection_id,
+            region=region,
+            provider_names=names,
+        )
 
     # Browsing ---------------------------------------------------------------------------
 

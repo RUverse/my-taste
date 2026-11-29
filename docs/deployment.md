@@ -27,6 +27,12 @@ mytaste serve --host 127.0.0.1 --port 8000
 By default, the database is stored at `$XDG_DATA_HOME/mytaste/mytaste.db` or
 `~/.local/share/mytaste/mytaste.db`. Set `MYTASTE_DATA_DIR` to place it elsewhere.
 
+Both installs download one dependency from GitHub rather than PyPI: `taste-format`, the
+reference library for `.taste` files, which is not published yet. `pyproject.toml` pins it to
+one revision of [RUverse/taste](https://github.com/RUverse/taste) as a source archive, so
+installing needs access to `github.com` but not git. Exporting a collection writes a small
+temporary file in the system's temporary folder and removes it before the download starts.
+
 ## Storage libraries
 
 Storage libraries read media folders on the host. When running natively, the service user needs

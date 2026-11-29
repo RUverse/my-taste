@@ -336,6 +336,25 @@ class SavedAlbum:
 
 
 @dataclass(frozen=True, slots=True)
+class SavedEntry:
+    """One entry of a collection as stored, whatever its kind: the shared saved item and its
+    place in the collection. Exports read these, so nothing a page would filter out is lost.
+
+    ``item`` is the saved title, game, or album. Kinds MyTaste cannot save yet have none and
+    are described by ``title``, ``release_date``, and ``ids`` (identity column → value).
+    """
+
+    portable_id: str
+    kind: str
+    title: str
+    added_at: str
+    sequence: int = 0
+    item: CollectionItem | Game | Album | None = None
+    release_date: str = ""
+    ids: tuple[tuple[str, int | str], ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
 class AlbumEntry:
     """A saved album on a collection page, shaped like a ``CatalogItem`` so it sorts and groups
     among movies, series, and games. ``id`` 0 marks it as no TMDB title, so TMDB lookups skip

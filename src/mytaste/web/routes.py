@@ -32,6 +32,8 @@ from mytaste.catalog.models import (
 )
 from mytaste.catalog.service import LocalSource
 from mytaste.catalog.tmdb import TMDBError
+from mytaste.collections.export import MEDIA_TYPE as TASTE_MEDIA_TYPE
+from mytaste.collections.export import ExportError
 from mytaste.collections.models import (
     HOME_COLLECTION,
     ICONS,
@@ -1112,6 +1114,34 @@ def create_router(templates: Jinja2Templates) -> APIRouter:
         if not request.app.state.collections.delete(collection_id):
             return JSONResponse({"error": "Unknown collection"}, status_code=404)
         return JSONResponse({"status": "deleted"})
+
+    @router.get("/api/collections/{collection_id}/export")
+    async def export_collection(collection_id: int, request: Request) -> Response:
+        """Download a collection as a ``.taste`` file with everything saved in it."""
+
+        preferences: Preferences = request.app.state.preferences.get()
+        try:
+            exported = await request.app.state.collections.export(
+                collection_id, region=preferences.region
+            )
+        except ExportError:
+            logger.exception("Collection %s could not be exported", collection_id)
+            return JSONResponse(
+                {"error": "This collection could not be exported"},
+                status_code=500,
+                headers={"Cache-Control": "no-store"},
+            )
+        if exported is None:
+            return JSONResponse({"error": "Unknown collection"}, status_code=404)
+        return Response(
+            exported.content,
+            media_type=TASTE_MEDIA_TYPE,
+            headers={
+                "Content-Disposition": exported.content_disposition,
+                "Cache-Control": "no-store",
+                "X-Content-Type-Options": "nosniff",
+            },
+        )
 
     @router.get("/api/items/{media_type}/{item_id}/collections", response_class=JSONResponse)
     async def item_collections(media_type: str, item_id: int, request: Request) -> JSONResponse:

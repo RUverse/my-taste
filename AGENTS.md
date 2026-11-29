@@ -42,8 +42,14 @@ Follow [CONTRIBUTING.md](CONTRIBUTING.md) for branches, pull requests, and relea
   filters with a default sort), user collection models, and the collection icon set.
 - `src/mytaste/collections/service.py` — user collections: saving titles with a TMDB snapshot,
   availability on the user's services (stored per region, refreshed after a day), and browsing.
+- `src/mytaste/collections/portable.py` — saved titles, games, and albums as items of the
+  `.taste` format (kind, IDs, facts, links, images); no I/O.
+- `src/mytaste/collections/export.py` — `.taste` export: the manifest of one user collection
+  from what is stored, written and validated through the pinned reference library
+  `taste-format` (the only module that imports `taste`). Design and what shipped:
+  `docs/taste-collections.md`.
 - `src/mytaste/storage/collections.py` — SQLite persistence for user collections: shared saved
-  items (movies, series, games), ordered collection entries, and title availability.
+  items (movies, series, games, albums), ordered collection entries, and title availability.
 - `src/mytaste/storage/preferences.py` — SQLite persistence for subscriptions and display options.
 - `src/mytaste/storage/library.py` — SQLite persistence for storage libraries, their matched
   items, and local browse queries.
@@ -140,6 +146,10 @@ Follow [CONTRIBUTING.md](CONTRIBUTING.md) for branches, pull requests, and relea
   come from ListenBrainz's batches and MusicBrainz is asked for searches, details, and
   background facts only. Covers are always served from the cache, never hot-linked. Spotify's
   player loads only when someone presses Play.
+- `.taste` exports read persistence (`CollectionRepository.entries`), never a browsed page, and
+  write only what is stored: no access facts, no guessed media types, no new availability
+  checks. Keep `taste-format` pinned to a release or reviewed revision, and add a snapshot
+  builder in `collections/portable.py` when a new kind becomes saveable.
 - Never print or commit `.env`, TMDB tokens, the Steam Web API key, or the SQLite database.
 
 ## Local workflow

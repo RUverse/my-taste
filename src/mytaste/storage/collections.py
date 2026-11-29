@@ -12,7 +12,14 @@ from uuid import uuid4
 
 from mytaste.accounts.context import current_user_id
 from mytaste.catalog.models import SORT_KEYS, MediaType
-from mytaste.collections.models import ICONS, Collection, CollectionItem, SavedAlbum, SavedGame
+from mytaste.collections.models import (
+    ICONS,
+    Collection,
+    CollectionItem,
+    SavedAlbum,
+    SavedEntry,
+    SavedGame,
+)
 from mytaste.games.models import Game, game_key, parse_game_key
 from mytaste.music.models import Album
 from mytaste.storage.migrations import FIRST_USER_ID
@@ -335,6 +342,18 @@ class CollectionRepository:
                 (collection_id, current_user_id()),
             ).fetchall()
         return tuple(_saved_game(row) for row in rows)
+
+    def entries(self, collection_id: int) -> tuple[SavedEntry, ...]:
+        """Return everything saved in a collection, of every kind, in its saved order."""
+
+        with self._connect() as connection:
+            connection.row_factory = sqlite3.Row
+            rows = connection.execute(
+                f"{_ENTRY_SELECT} WHERE e.collection_id = ? AND {_OWN_COLLECTION} "
+                "ORDER BY e.position, s.id",
+                (collection_id, current_user_id()),
+            ).fetchall()
+        return tuple(_saved_entry(row) for row in rows)
 
     def add_item(self, collection_id: int, item: CollectionItem) -> bool:
         """Save a title in a collection; ``False`` when it was already there."""
@@ -661,6 +680,26 @@ _ITEM_SELECT = """
     FROM collection_entries e JOIN saved_items s ON s.id = e.item_id
 """
 
+# Every column of an entry and its saved item, for exports.
+_ENTRY_SELECT = """
+    SELECT s.kind, s.portable_id, s.tmdb_id, s.steam_appid, s.xbox_id, s.mbid, s.spotify_id,
+           s.soundcloud_urn, s.title, s.release_date, s.overview, s.rating, s.popularity,
+           s.poster_path, s.genre_ids, s.genres, s.snapshot, e.added_at, e.position
+    FROM collection_entries e JOIN saved_items s ON s.id = e.item_id
+"""
+_ID_COLUMNS = ("tmdb_id", "steam_appid", "xbox_id", "mbid", "spotify_id", "soundcloud_urn")
+# A movie's or series' saved details, in the order ``_item_from_row`` reads them.
+_TITLE_COLUMNS = (
+    "title",
+    "release_date",
+    "overview",
+    "rating",
+    "popularity",
+    "poster_path",
+    "genre_ids",
+    "genres",
+)
+
 # A saved item is one movie, series, game, or piece of music, shared by every collection
 # holding it; an entry is its place in one collection. Movies and series are identified by
 # TMDB, games by their Steam app or Xbox product (either can be found later), and music by its
@@ -812,6 +851,30 @@ def _saved_album(row: sqlite3.Row | tuple[object, ...]) -> SavedAlbum:
         album = Album(str(row[1]), str(row[4]) or "Saved album")
     return SavedAlbum(
         album=replace(album, mbid=str(row[1])), added_at=str(row[2]), sequence=int(row[3])
+    )
+
+
+def _saved_entry(row: sqlite3.Row) -> SavedEntry:
+    kind = str(row["kind"])
+    added_at, position = str(row["added_at"]), int(row["position"])
+    item: CollectionItem | Game | Album | None = None
+    if kind in _MEDIA_TYPES:
+        details = (row[name] for name in _TITLE_COLUMNS)
+        item = _item_from_row((kind, row["tmdb_id"], added_at, *details, position))
+    elif kind == "game":
+        stores = (row["steam_appid"], row["xbox_id"])
+        item = _saved_game((row["snapshot"], *stores, added_at, position, row["portable_id"])).game
+    elif kind == "album" and row["mbid"]:
+        item = _saved_album((row["snapshot"], row["mbid"], added_at, position, row["title"])).album
+    return SavedEntry(
+        portable_id=str(row["portable_id"]),
+        kind=kind,
+        title=str(row["title"]),
+        added_at=added_at,
+        sequence=position,
+        item=item,
+        release_date=str(row["release_date"]),
+        ids=tuple((name, row[name]) for name in _ID_COLUMNS if row[name]),
     )
 
 
