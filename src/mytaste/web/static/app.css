@@ -3561,6 +3561,36 @@ body[data-card-size="compact"] .poster .provider-strip svg { width: 12px; height
 .sidebar-edit svg { width: 18px; height: 18px; stroke-width: 1.8; }
 .sidebar-edit + .sidebar-collapse { margin-left: -6px; }
 
+/* Downloads the collection as a .taste file. */
+.sidebar-export {
+  display: inline-flex;
+  min-height: 32px;
+  margin: 10px 0 0 -9px;
+  padding: 0 10px 0 8px;
+  align-items: center;
+  gap: 7px;
+  color: var(--tool-text);
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+/* Without a description it follows the title row, which already has room below it. */
+.sidebar-collection-head + .sidebar-export { margin-top: 0; }
+.sidebar-export:hover { color: var(--text); background: var(--surface-raised); }
+
+.sidebar-export svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .collection-add {
   display: grid;
   flex: none;

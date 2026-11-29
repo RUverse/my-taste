@@ -35,6 +35,13 @@
               </button>
             </div>
             {% if description %}<p class="sidebar-collection-description">{{ description }}</p>{% endif %}
+            {% if collection_payload %}
+              {# Everything saved here, in saved order: also what this page filters out. #}
+              <a class="sidebar-export" href="/api/collections/{{ collection.id }}/export" download data-export-collection title="Download everything saved in {{ collection.name }} as a .taste file">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4.5v10.5M7.5 10.5 12 15l4.5-4.5M5 19.5h14"></path></svg>
+                Export .taste
+              </a>
+            {% endif %}
           </header>
 
           {% block sidebar_controls scoped %}

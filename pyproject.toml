@@ -15,6 +15,8 @@ dependencies = [
   "httpx>=0.28,<1",
   "jinja2>=3.1,<4",
   "python-multipart>=0.0.20,<1",
+  # The .taste reference library is not on PyPI yet: pinned to the reviewed revision.
+  "taste-format @ https://github.com/RUverse/taste/archive/df7d7ad2ac4f2544ba716324817c067a0cb9f807.tar.gz#subdirectory=python",
   "typer>=0.16,<1",
   "uvicorn>=0.35,<1",
 ]
@@ -31,6 +33,10 @@ Issues = "https://github.com/RUverse/my-taste/issues"
 
 [project.scripts]
 mytaste = "mytaste.cli:app"
+
+[tool.hatch.metadata]
+# taste-format is a direct reference until it is published.
+allow-direct-references = true
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/mytaste"]

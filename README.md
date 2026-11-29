@@ -17,6 +17,8 @@ matching releases in a clean poster grid.
   them on Spotify, Apple Music, Bandcamp, Deezer, or SoundCloud
 - Collections: predefined views such as Popular, Latest, and genres, plus your own lists, starting
   with an empty Watchlist and My favourites, which can mix movies, series, games, and albums
+- Export any of your own collections as a portable [`.taste`](https://github.com/RUverse/taste)
+  file with everything saved in it
 - Sort any collection by popularity, release date, rating, or title (and date added for your own
   lists and local folders)
 - Title search restricted to the configured streaming subscriptions and local folders
@@ -162,6 +164,16 @@ with checkmarks, and **New collection…** makes one and saves the title into it
 end of the collection bar (or **New collection…** under **Show all**) creates an empty one, and the
 pencil beside a collection's name in the sidebar edits its name, icon, description, and default
 order, or deletes it. Deleting a collection never touches your services or files.
+
+**Export .taste**, under a collection's name in the sidebar, downloads that collection as one
+[`.taste` file](https://github.com/RUverse/taste) named after it, such as `watchlist.taste`. The
+file holds everything saved in the collection in the order it was saved: movies, series, games,
+and albums, including what the page leaves out because of a filter or because it is not on your
+services. Each item keeps its title, year, summary, catalog IDs (TMDB, Steam, Microsoft Store,
+MusicBrainz), facts such as genres and ratings, links, and, for movies and series, the services
+that carried it in your country when MyTaste last checked. Posters and covers stay links to
+their source, so the file is small. Predefined collections are not exported, and `.taste` files
+cannot be imported yet; see the [portable collections design](docs/taste-collections.md).
 
 **Grouping** in the sidebar splits a collection into rows that scroll sideways: one row per
 director (or series creator), genre, decade, or type. It looks at the first 100 titles of the

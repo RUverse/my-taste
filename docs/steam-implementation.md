@@ -121,6 +121,6 @@ is connected. TMDB filters never match a game, and narrowing streaming services 
 ## Later
 
 - One Steam account per tailnet user from Tailscale Serve's `Tailscale-User-Login` header.
-- `.taste` export of saved games through the portable adapter, using `ids.steam` and
-  `ids.microsoft_store`.
+- `.taste` import. Export of saved games shipped with `ids.steam` and `ids.microsoft_store`;
+  see the [portable collections design](taste-collections.md).
 - Wishlists (`IWishlistService`) and prices from Steam's store data.

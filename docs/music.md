@@ -387,8 +387,11 @@ Postponed from the first four steps:
   app per instance, set with `MYTASTE_SOUNDCLOUD_CLIENT_ID` and `_SECRET`, OAuth 2.1 with PKCE,
   and single-use refresh tokens that are stored again on each refresh.
 - **The Crate view.**
-- **`.taste` export of music**, once `music.playlist` and the `soundcloud` ID name are accepted in
-  the taste repository.
+- **`.taste` export of more than albums.** Saved albums are exported as `music.album` with
+  `ids.musicbrainz` (the release group); see the
+  [portable collections design](taste-collections.md). `music.playlist` and the `soundcloud` ID
+  name still have to be accepted in the taste repository before songs, sets, and playlists
+  become saveable.
 - **Apple Music and Bandcamp as play targets**, opening the album there from Play.
 - **More catalogs for the gaps.** MusicBrainz lags on brand-new, regional, and independent
   releases. A second source can supply albums it lacks: Apple's keyless lookup and search (by
