@@ -16,6 +16,8 @@ The landing page for MyTaste: a static site with no build step and no dependenci
   files (300 px wide; see [Art](#art)).
 - `fonts/` — Space Grotesk (latin subset, SIL Open Font License, see `fonts/OFL.txt`).
 - `favicon.svg` — the icon.
+- `robots.txt`, `sitemap.xml`, `llms.txt`, `og.jpg` — how the site is found and shared (see
+  [Being found](#being-found)).
 
 ## How it works
 
@@ -61,6 +63,27 @@ The pages describe the app as it is, with two kinds of exception, each marked on
   from your taste. Nothing on that page is built; it shows what the feature should be, and
   `docs/taste-discovery.md` is its plan. The landing header ("Your taste finds what's next")
   refers to it as well.
+
+## Being found
+
+What MyTaste is, in the words people search for ("open-source Plex alternative",
+"self-hosted"), is said in these places. Keep them in step with each other and with the pages:
+
+- `<title>` and the `description` meta tag in `index.html`: what a search result shows.
+- The `og:` and `twitter:` meta tags and `og.jpg`: how a shared link looks. The picture is the
+  landing view at 1200×630 in dark mode with reduced motion, so the logo has its first colour;
+  take it again when the landing view changes.
+- The `application/ld+json` block in `index.html`: the same facts as structured data
+  (`SoftwareApplication`: free, MIT, self-hosted).
+- The Self-host page's "Coming from Plex or Jellyfin" section: the comparison in plain sight,
+  including what MyTaste does not do. A claim made only in meta tags would be hidden text.
+- `llms.txt`: a plain-text summary for language models and their crawlers, following the
+  llmstxt.org proposal. It lists what is built, what is not, and what is planned.
+- `sitemap.xml` and `robots.txt`: one address, because the pages are sections of one document
+  opened by its hash. A sitemap lists addresses, not keywords. Update `lastmod` when the
+  content changes.
+
+The absolute addresses in these files assume the site is served at `https://mytaste.cc/`.
 
 ## Waitlist
 

@@ -855,6 +855,11 @@ body:not(.is-page) .page.is-leaving {
   max-width: var(--content);
 }
 
+/* A heading with no app piece beside it still keeps to a readable width. */
+.sec > .sec-head {
+  max-width: 36rem;
+}
+
 /* The app piece on the left, the words on the right. */
 .sec-top.is-flipped .sec-head {
   order: 2;

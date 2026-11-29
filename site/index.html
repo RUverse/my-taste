@@ -3,8 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MyTaste — everything you watch, play and listen to</title>
-  <meta name="description" content="Your streaming services, your own files, your games and your albums in one library. Save what you love into taste collections for your AI agents or your friends.">
+  <title>MyTaste — open-source Plex alternative for all your media</title>
+  <meta name="description" content="MyTaste is a free, open-source, self-hosted alternative to Plex and Jellyfin. Your streaming services, your own files, your games and your albums in one library, with taste collections for you, your friends and your AI agents.">
+  <link rel="canonical" href="https://mytaste.cc/">
+  <!-- How a link to the site looks when it is shared. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyTaste">
+  <meta property="og:title" content="MyTaste — open-source Plex alternative for all your media">
+  <meta property="og:description" content="MyTaste is a free, open-source, self-hosted alternative to Plex and Jellyfin. Your streaming services, your own files, your games and your albums in one library, with taste collections for you, your friends and your AI agents.">
+  <meta property="og:url" content="https://mytaste.cc/">
+  <meta property="og:image" content="https://mytaste.cc/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The MyTaste logo over dark vertical bands, with the line: Everything you watch, play and listen to.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- What MyTaste is, for search engines. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "MyTaste",
+    "url": "https://mytaste.cc/",
+    "description": "MyTaste is a free, open-source, self-hosted alternative to Plex and Jellyfin. Your streaming services, your own files, your games and your albums in one library, with taste collections for you, your friends and your AI agents.",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Any system with Python 3.11 or later, or Docker",
+    "license": "https://opensource.org/licenses/MIT",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "sameAs": ["https://github.com/RUverse/my-taste"],
+    "keywords": "open-source Plex alternative, Jellyfin alternative, self-hosted media server, streaming guide, Steam and Game Pass library, music albums, taste collections"
+  }
+  </script>
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -1122,6 +1151,21 @@
             <div><h4>Playing local files needs ffmpeg</h4><p>Install it on the server and MyTaste streams whatever the browser can’t play directly.</p></div>
             <div><h4>Invite friends by username</h4><p>Connect your server to MyTaste to offer Sign in with MyTaste and choose which libraries each friend sees.</p></div>
             <div><h4>Private by default</h4><p>It listens on your own machine. Keep it on a home network or VPN, or put it behind an HTTPS proxy before opening it up.</p></div>
+          </div>
+        </section>
+
+        <section class="sec" id="host-plex" data-index="Coming from Plex">
+          <div class="sec-head">
+            <p class="kicker"><span class="num">03</span>Coming from Plex or Jellyfin</p>
+            <h3>An open-source alternative, for more than your own files</h3>
+            <p>If you run Plex or Jellyfin, MyTaste will feel familiar: it reads the same folders,
+              matches titles the same way, and plays them in the browser. What it adds is
+              everything you don’t keep on a drive.</p>
+          </div>
+          <div class="trio">
+            <div><h4>What carries over</h4><p>Point it at the folders you already have. Layouts such as <code>Title (2019)/</code> and <code>Show/Season 1/</code> are understood, files are never moved or changed, and each person at home gets a profile.</p></div>
+            <div><h4>What it adds</h4><p>Your streaming subscriptions on the same wall as your files, your Steam library and Game Pass, albums, and taste collections that mix all of them.</p></div>
+            <div><h4>What it doesn’t do</h4><p>There are no TV or phone apps: MyTaste plays in a web browser. Files the browser can’t play directly need ffmpeg on the server.</p></div>
           </div>
         </section>
 
