@@ -239,14 +239,28 @@
       return;
     }
     body.classList.toggle("is-page", next !== null);
-    // From the home view the page rides in with the sheet; between pages it fades.
+    // From the home view the page rides in with the sheet; between pages it slides over the last.
     body.classList.toggle("is-arriving", current === null && next !== null);
     pages.forEach((page, key) => {
-      // The page being left stays rendered while it fades out, or slides out with the sheet.
-      if (key === current && key !== next) {
-        page.classList.add("is-leaving");
+      if (key === next && page.classList.contains("is-leaving")) {
+        // Reopened while still on its way out: render it afresh, so it comes in from the edge.
         window.clearTimeout(page.leaving);
-        page.leaving = window.setTimeout(() => page.classList.remove("is-leaving"), 800);
+        page.classList.remove("is-leaving");
+        page.style.removeProperty("--left-at");
+        page.style.display = "none";
+        void page.offsetWidth;
+        page.style.removeProperty("display");
+      } else if (key === current && key !== next) {
+        // The page being left stays rendered until the next one has slid over it, or until it
+        // has slid out with the sheet. Between pages the scroller goes back to the top at once,
+        // so the page underneath is held where it was.
+        page.classList.add("is-leaving");
+        page.style.setProperty("--left-at", next ? `${-scroller.scrollTop}px` : "0px");
+        window.clearTimeout(page.leaving);
+        page.leaving = window.setTimeout(() => {
+          page.classList.remove("is-leaving");
+          page.style.removeProperty("--left-at");
+        }, 800);
       }
       page.classList.toggle("is-active", key === next);
       page.inert = key !== next;

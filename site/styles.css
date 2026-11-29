@@ -565,7 +565,6 @@ pre {
   top: var(--bar-h);
   clip-path: none;
   background: var(--sheet);
-  box-shadow: -1.5rem 0 3rem -1rem var(--sheet-shadow);
 }
 
 /* A page is open: the curtain sweeps over the hero and hides it completely. */
@@ -602,74 +601,68 @@ pre {
   pointer-events: auto;
 }
 
+/* A page is a sheet of its own: it carries the sheet's colour and shadow from the sheet's edge
+   to the right edge, so one page can slide over another. */
 .page {
   /* The gutter on the right; rows of covers run through it to the edge. */
   --page-r: clamp(1.25rem, 5vw, 4.5rem);
   position: absolute;
   top: var(--bar-h);
-  left: var(--page-l);
+  left: var(--sheet-l);
   right: 0;
-  max-height: 100vh;
-  overflow: hidden;
+  min-height: calc(100vh - var(--bar-h));
+  padding-left: calc(var(--page-l) - var(--sheet-l));
+  background: var(--sheet);
+  box-shadow: -1.5rem 0 3rem -1rem var(--sheet-shadow);
   font-size: 17px;
   line-height: 1.52;
   letter-spacing: 0.006em;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateX(2rem);
-  transition:
-    opacity 0.15s ease,
-    transform 0.25s ease,
-    visibility 0s linear 0.25s,
-    max-height 0s linear 0.25s;
 }
 
 /* Closed pages are not rendered at all, so their pictures are not fetched until a page is
-   opened; main.js keeps the one being left in place (is-leaving) while it fades. */
+   opened; main.js keeps the one being left in place (is-leaving) until it is out of sight. */
 .js .page:not(.is-active, .is-leaving) {
   display: none;
 }
 
-/* A page appearing from nothing still fades and slides in. */
-@starting-style {
-  .page.is-active {
-    opacity: 0;
-    transform: translateX(2rem);
-  }
-
-  /* Opened from the home view, it starts where the sheet starts: off the right edge. */
-  .is-arriving .page.is-active {
-    opacity: 1;
-    transform: translateX(105vw);
-  }
+/* The page being left waits underneath, exactly where it was, until the next one has covered
+   it. The scroller is back at the top by then, so main.js shifts it up by how far it had been
+   scrolled (--left-at). */
+.page.is-leaving {
+  z-index: 1;
+  transform: translateY(var(--left-at, 0px));
 }
 
-/* From and to the home view a page is part of the sheet: it rides in and out with it, with
-   the sheet's distance, timing, and delay, and does not fade. Only a change from one page to
-   another fades, because the sheet stays where it is. */
-.is-arriving .page.is-active {
-  transition: transform 0.7s var(--snap) 0.12s;
-}
-
+/* Left for the home view, it rides out with the sheet instead. */
 body:not(.is-page) .page.is-leaving {
-  max-height: 100000px;
-  opacity: 1;
-  visibility: visible;
   transform: translateX(105vw);
   transition: transform 0.7s var(--snap);
 }
 
-/* A page being left keeps a viewport's height so it never lengthens the scroll of the next. */
+/* The open page slides in over whatever was there. */
 .page.is-active {
-  max-height: 100000px;
-  opacity: 1;
-  visibility: visible;
+  z-index: 2;
   transform: none;
-  transition:
-    opacity 0.4s ease 0.2s,
-    transform 0.7s var(--snap) 0.15s,
-    visibility 0s,
-    max-height 0s;
+  transition: transform 0.7s var(--snap);
+}
+
+/* From the home view it is part of the sheet: same distance, timing, and delay. */
+.is-arriving .page.is-active {
+  transition: transform 0.7s var(--snap) 0.12s;
+}
+
+/* Where a page starts from when it appears. These come after the rules above on purpose: a
+   starting style is an ordinary rule in the cascade, and an earlier one would lose to them. */
+@starting-style {
+  /* Over another page: just off the right edge, shadow included. */
+  .page.is-active {
+    transform: translateX(calc(100% + 3rem));
+  }
+
+  /* From the home view: where the sheet starts, further out. */
+  .is-arriving .page.is-active {
+    transform: translateX(105vw);
+  }
 }
 
 /* Paragraphs carry no margin of their own; each block sets the space it needs. */
@@ -2877,12 +2870,11 @@ html:not(.js) .pages {
 html:not(.js) .page {
   position: static;
   max-width: 66rem;
-  max-height: none;
+  min-height: 0;
   margin: 0 auto 6rem;
-  overflow: visible;
-  opacity: 1;
-  visibility: visible;
-  transform: none;
+  padding-left: 0;
+  background: none;
+  box-shadow: none;
   scroll-margin-top: 2rem;
 }
 
@@ -2898,19 +2890,26 @@ html:not(.js) .page-hero {
   .mini,
   .cover,
   .panel,
-  .page,
-  .page.is-active,
   .button .i,
   .foot-next .i {
     transition-duration: 0s;
     transition-delay: 0s;
   }
 
-  .page.is-active {
+  /* No slides: a page fades in where it belongs, and leaves at once. */
+  @starting-style {
+    .page.is-active,
+    .is-arriving .page.is-active {
+      opacity: 0;
+      transform: none;
+    }
+  }
+
+  .page.is-active,
+  .is-arriving .page.is-active {
     transition: opacity 0.3s ease;
   }
 
-  .is-arriving .page.is-active,
   body:not(.is-page) .page.is-leaving {
     transition: none;
   }
