@@ -356,6 +356,9 @@ What is planned, with the document that describes it:
   [portable collections design](docs/taste-collections.md).
 - **Music.** Playing through Spotify, music that keeps playing while you browse, and SoundCloud
   links: [music plan](docs/music.md).
+- **Streaming games.** A Stream button that plays your Steam and Game Pass games from a gaming
+  PC at home, in the browser, through Sunshine and Moonlight. A plan, not started:
+  [streaming games with Moonlight](docs/moonlight.md).
 
 ## Development
 
